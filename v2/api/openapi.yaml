@@ -738,6 +738,7 @@ paths:
           - alpine-purls
           - amazon
           - amazon-cve
+          - amazon-purls
           - amd
           - ami
           - anchore-nvd-override
@@ -1039,7 +1040,6 @@ paths:
           - nginx
           - nhs
           - ni
-          - nist-nvd
           - nist-nvd2
           - nist-nvd2-cpematch
           - nist-nvd2-cvehist
@@ -1073,6 +1073,7 @@ paths:
           - oracle
           - oracle-cpu
           - oracle-cpu-csaf
+          - oracle-purls
           - osv
           - otrs
           - owncloud
@@ -1204,7 +1205,6 @@ paths:
           - vulncheck-config
           - vulncheck-cvelist-v5
           - vulncheck-kev
-          - vulncheck-nvd
           - vulncheck-nvd2
           - vulnerability-aliases
           - vulnrichment
@@ -5672,6 +5672,245 @@ paths:
       servers:
       - url: https://api.vulncheck.com
       summary: Return vulnerability data stored in index "amazon-cve"
+      tags:
+      - indices
+  /v3/index/amazon-purls:
+    get:
+      description: |
+        ### Overview
+        This endpoint allows you to retrieve a paginated list of all documents from the amazon-purls index. \
+        By default, a maximum of 100 documents are shown per page.
+
+        **Index Description:** Amazon Linux Purls
+
+        ### Paging Over Large Data (cursor)
+        In order to allow users to iterate over large index datasets, this endpoint provides a server-side
+        "cursor" mechanism. To use the cursor, first call `GET /index/amazon-purls?start_cursor`, the response will
+        have a `next_cursor` id that clients will need to pass as a query parameter to the next request like
+        `GET /index/amazon-purls?cursor=<next_cursor_id>`
+      operationId: index_amazon-purls_get
+      parameters:
+      - description: set the page number of the response
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: limit the number of findings in the response
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: continue server-side paging using a cursor id
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: request server-side paging
+        explode: true
+        in: query
+        name: start_cursor
+        required: false
+        schema:
+          enum:
+          - "true"
+          type: string
+        style: form
+      - description: direction of the sort
+        explode: true
+        in: query
+        name: order
+        required: false
+        schema:
+          enum:
+          - asc
+          - desc
+          type: string
+        style: form
+      - description: field by which to sort the results
+        explode: true
+        in: query
+        name: sort
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a CVE ID to search with.
+        explode: true
+        in: query
+        name: cve
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a vulnerability alias to search with.
+        explode: true
+        in: query
+        name: alias
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an IAVA ID to search with.
+        explode: true
+        in: query
+        name: iava
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a JVNDB ID to search with.
+        explode: true
+        in: query
+        name: jvndb
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an ILVN ID to search with.
+        explode: true
+        in: query
+        name: ilvn
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a threat actor name to search with.
+        explode: true
+        in: query
+        name: threat_actor
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a MITRE ID to search with.
+        explode: true
+        in: query
+        name: mitre_id
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a MISP ID to search with.
+        explode: true
+        in: query
+        name: misp_id
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a ransomeware family name to search with.
+        explode: true
+        in: query
+        name: ransomware
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a botnet name to search with.
+        explode: true
+        in: query
+        name: botnet
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a published date
+        explode: true
+        in: query
+        name: published
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an exact published date to filter with.
+        explode: true
+        in: query
+        name: date
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a starting 'updated-at' date to filter with.
+        explode: true
+        in: query
+        name: updatedAtStartDate
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an ending 'updated-at' date to filter with.
+        explode: true
+        in: query
+        name: updatedAtEndDate
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a starting last modified date to filter with.
+        explode: true
+        in: query
+        name: lastModStartDate
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an ending last modified date to filter with.
+        explode: true
+        in: query
+        name: lastModEndDate
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a starting published date to filter with.
+        explode: true
+        in: query
+        name: pubStartDate
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an ending published date to filter with.
+        explode: true
+        in: query
+        name: pubEndDate
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/render.ResponseWithMetadata-array_purls_PurlResponse-paginate_Pagination'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                type: string
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                type: string
+          description: Internal Server Error
+      security:
+      - Bearer: []
+      servers:
+      - url: https://api.vulncheck.com
+      summary: Return vulnerability data stored in index "amazon-purls"
       tags:
       - indices
   /v3/index/amd:
@@ -77826,245 +78065,6 @@ paths:
       summary: Return vulnerability data stored in index "ni"
       tags:
       - indices
-  /v3/index/nist-nvd:
-    get:
-      description: |
-        ### Overview
-        This endpoint allows you to retrieve a paginated list of all documents from the nist-nvd index. \
-        By default, a maximum of 100 documents are shown per page.
-
-        **Index Description:** NIST NVD 1.0 CVE data built from NIST NVD 2.0 CVE Data
-
-        ### Paging Over Large Data (cursor)
-        In order to allow users to iterate over large index datasets, this endpoint provides a server-side
-        "cursor" mechanism. To use the cursor, first call `GET /index/nist-nvd?start_cursor`, the response will
-        have a `next_cursor` id that clients will need to pass as a query parameter to the next request like
-        `GET /index/nist-nvd?cursor=<next_cursor_id>`
-      operationId: index_nist-nvd_get
-      parameters:
-      - description: set the page number of the response
-        explode: true
-        in: query
-        name: page
-        required: false
-        schema:
-          type: integer
-        style: form
-      - description: limit the number of findings in the response
-        explode: true
-        in: query
-        name: limit
-        required: false
-        schema:
-          type: integer
-        style: form
-      - description: continue server-side paging using a cursor id
-        explode: true
-        in: query
-        name: cursor
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: request server-side paging
-        explode: true
-        in: query
-        name: start_cursor
-        required: false
-        schema:
-          enum:
-          - "true"
-          type: string
-        style: form
-      - description: direction of the sort
-        explode: true
-        in: query
-        name: order
-        required: false
-        schema:
-          enum:
-          - asc
-          - desc
-          type: string
-        style: form
-      - description: field by which to sort the results
-        explode: true
-        in: query
-        name: sort
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a CVE ID to search with.
-        explode: true
-        in: query
-        name: cve
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a vulnerability alias to search with.
-        explode: true
-        in: query
-        name: alias
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an IAVA ID to search with.
-        explode: true
-        in: query
-        name: iava
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a JVNDB ID to search with.
-        explode: true
-        in: query
-        name: jvndb
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an ILVN ID to search with.
-        explode: true
-        in: query
-        name: ilvn
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a threat actor name to search with.
-        explode: true
-        in: query
-        name: threat_actor
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a MITRE ID to search with.
-        explode: true
-        in: query
-        name: mitre_id
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a MISP ID to search with.
-        explode: true
-        in: query
-        name: misp_id
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a ransomeware family name to search with.
-        explode: true
-        in: query
-        name: ransomware
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a botnet name to search with.
-        explode: true
-        in: query
-        name: botnet
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a published date
-        explode: true
-        in: query
-        name: published
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an exact published date to filter with.
-        explode: true
-        in: query
-        name: date
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a starting 'updated-at' date to filter with.
-        explode: true
-        in: query
-        name: updatedAtStartDate
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an ending 'updated-at' date to filter with.
-        explode: true
-        in: query
-        name: updatedAtEndDate
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a starting last modified date to filter with.
-        explode: true
-        in: query
-        name: lastModStartDate
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an ending last modified date to filter with.
-        explode: true
-        in: query
-        name: lastModEndDate
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a starting published date to filter with.
-        explode: true
-        in: query
-        name: pubStartDate
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an ending published date to filter with.
-        explode: true
-        in: query
-        name: pubEndDate
-        required: false
-        schema:
-          type: string
-        style: form
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/render.ResponseWithMetadata-array_api_CveItems-paginate_Pagination'
-          description: OK
-        "404":
-          content:
-            application/json:
-              schema:
-                type: string
-          description: Not Found
-        "500":
-          content:
-            application/json:
-              schema:
-                type: string
-          description: Internal Server Error
-      security:
-      - Bearer: []
-      servers:
-      - url: https://api.vulncheck.com
-      summary: Return vulnerability data stored in index "nist-nvd"
-      tags:
-      - indices
   /v3/index/nist-nvd2:
     get:
       description: |
@@ -85950,6 +85950,245 @@ paths:
       servers:
       - url: https://api.vulncheck.com
       summary: Return vulnerability data stored in index "oracle-cpu-csaf"
+      tags:
+      - indices
+  /v3/index/oracle-purls:
+    get:
+      description: |
+        ### Overview
+        This endpoint allows you to retrieve a paginated list of all documents from the oracle-purls index. \
+        By default, a maximum of 100 documents are shown per page.
+
+        **Index Description:** Oracle Purls
+
+        ### Paging Over Large Data (cursor)
+        In order to allow users to iterate over large index datasets, this endpoint provides a server-side
+        "cursor" mechanism. To use the cursor, first call `GET /index/oracle-purls?start_cursor`, the response will
+        have a `next_cursor` id that clients will need to pass as a query parameter to the next request like
+        `GET /index/oracle-purls?cursor=<next_cursor_id>`
+      operationId: index_oracle-purls_get
+      parameters:
+      - description: set the page number of the response
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: limit the number of findings in the response
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: continue server-side paging using a cursor id
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: request server-side paging
+        explode: true
+        in: query
+        name: start_cursor
+        required: false
+        schema:
+          enum:
+          - "true"
+          type: string
+        style: form
+      - description: direction of the sort
+        explode: true
+        in: query
+        name: order
+        required: false
+        schema:
+          enum:
+          - asc
+          - desc
+          type: string
+        style: form
+      - description: field by which to sort the results
+        explode: true
+        in: query
+        name: sort
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a CVE ID to search with.
+        explode: true
+        in: query
+        name: cve
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a vulnerability alias to search with.
+        explode: true
+        in: query
+        name: alias
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an IAVA ID to search with.
+        explode: true
+        in: query
+        name: iava
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a JVNDB ID to search with.
+        explode: true
+        in: query
+        name: jvndb
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an ILVN ID to search with.
+        explode: true
+        in: query
+        name: ilvn
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a threat actor name to search with.
+        explode: true
+        in: query
+        name: threat_actor
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a MITRE ID to search with.
+        explode: true
+        in: query
+        name: mitre_id
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a MISP ID to search with.
+        explode: true
+        in: query
+        name: misp_id
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a ransomeware family name to search with.
+        explode: true
+        in: query
+        name: ransomware
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a botnet name to search with.
+        explode: true
+        in: query
+        name: botnet
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a published date
+        explode: true
+        in: query
+        name: published
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an exact published date to filter with.
+        explode: true
+        in: query
+        name: date
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a starting 'updated-at' date to filter with.
+        explode: true
+        in: query
+        name: updatedAtStartDate
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an ending 'updated-at' date to filter with.
+        explode: true
+        in: query
+        name: updatedAtEndDate
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a starting last modified date to filter with.
+        explode: true
+        in: query
+        name: lastModStartDate
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an ending last modified date to filter with.
+        explode: true
+        in: query
+        name: lastModEndDate
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a starting published date to filter with.
+        explode: true
+        in: query
+        name: pubStartDate
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an ending published date to filter with.
+        explode: true
+        in: query
+        name: pubEndDate
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/render.ResponseWithMetadata-array_purls_PurlResponse-paginate_Pagination'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                type: string
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                type: string
+          description: Internal Server Error
+      security:
+      - Bearer: []
+      servers:
+      - url: https://api.vulncheck.com
+      summary: Return vulnerability data stored in index "oracle-purls"
       tags:
       - indices
   /v3/index/osv:
@@ -107396,6 +107635,15 @@ paths:
         schema:
           type: string
         style: form
+      - description: "Rescan request id (from POST /target-intel/rescan) that produced\
+          \ the record; one or more, comma-delimited"
+        explode: true
+        in: query
+        name: scan_id
+        required: false
+        schema:
+          type: string
+        style: form
       - description: Filter to records that have (true) or do not have (false) an
           associated CVE
         explode: true
@@ -117134,245 +117382,6 @@ paths:
       servers:
       - url: https://api.vulncheck.com
       summary: Return vulnerability data stored in index "vulncheck-kev"
-      tags:
-      - indices
-  /v3/index/vulncheck-nvd:
-    get:
-      description: |
-        ### Overview
-        This endpoint allows you to retrieve a paginated list of all documents from the vulncheck-nvd index. \
-        By default, a maximum of 100 documents are shown per page.
-
-        **Index Description:** VulnCheck NVD
-
-        ### Paging Over Large Data (cursor)
-        In order to allow users to iterate over large index datasets, this endpoint provides a server-side
-        "cursor" mechanism. To use the cursor, first call `GET /index/vulncheck-nvd?start_cursor`, the response will
-        have a `next_cursor` id that clients will need to pass as a query parameter to the next request like
-        `GET /index/vulncheck-nvd?cursor=<next_cursor_id>`
-      operationId: index_vulncheck-nvd_get
-      parameters:
-      - description: set the page number of the response
-        explode: true
-        in: query
-        name: page
-        required: false
-        schema:
-          type: integer
-        style: form
-      - description: limit the number of findings in the response
-        explode: true
-        in: query
-        name: limit
-        required: false
-        schema:
-          type: integer
-        style: form
-      - description: continue server-side paging using a cursor id
-        explode: true
-        in: query
-        name: cursor
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: request server-side paging
-        explode: true
-        in: query
-        name: start_cursor
-        required: false
-        schema:
-          enum:
-          - "true"
-          type: string
-        style: form
-      - description: direction of the sort
-        explode: true
-        in: query
-        name: order
-        required: false
-        schema:
-          enum:
-          - asc
-          - desc
-          type: string
-        style: form
-      - description: field by which to sort the results
-        explode: true
-        in: query
-        name: sort
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a CVE ID to search with.
-        explode: true
-        in: query
-        name: cve
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a vulnerability alias to search with.
-        explode: true
-        in: query
-        name: alias
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an IAVA ID to search with.
-        explode: true
-        in: query
-        name: iava
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a JVNDB ID to search with.
-        explode: true
-        in: query
-        name: jvndb
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an ILVN ID to search with.
-        explode: true
-        in: query
-        name: ilvn
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a threat actor name to search with.
-        explode: true
-        in: query
-        name: threat_actor
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a MITRE ID to search with.
-        explode: true
-        in: query
-        name: mitre_id
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a MISP ID to search with.
-        explode: true
-        in: query
-        name: misp_id
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a ransomeware family name to search with.
-        explode: true
-        in: query
-        name: ransomware
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a botnet name to search with.
-        explode: true
-        in: query
-        name: botnet
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a published date
-        explode: true
-        in: query
-        name: published
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an exact published date to filter with.
-        explode: true
-        in: query
-        name: date
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a starting 'updated-at' date to filter with.
-        explode: true
-        in: query
-        name: updatedAtStartDate
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an ending 'updated-at' date to filter with.
-        explode: true
-        in: query
-        name: updatedAtEndDate
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a starting last modified date to filter with.
-        explode: true
-        in: query
-        name: lastModStartDate
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an ending last modified date to filter with.
-        explode: true
-        in: query
-        name: lastModEndDate
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a starting published date to filter with.
-        explode: true
-        in: query
-        name: pubStartDate
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an ending published date to filter with.
-        explode: true
-        in: query
-        name: pubEndDate
-        required: false
-        schema:
-          type: string
-        style: form
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/render.ResponseWithMetadata-array_api_CveItemsExtended-paginate_Pagination'
-          description: OK
-        "404":
-          content:
-            application/json:
-              schema:
-                type: string
-          description: Not Found
-        "500":
-          content:
-            application/json:
-              schema:
-                type: string
-          description: Internal Server Error
-      security:
-      - Bearer: []
-      servers:
-      - url: https://api.vulncheck.com
-      summary: Return vulnerability data stored in index "vulncheck-nvd"
       tags:
       - indices
   /v3/index/vulncheck-nvd2:
@@ -131336,19 +131345,6 @@ components:
         vulnIntegrityImpact:
           type: string
         vulnerabilityResponseEffort:
-          type: string
-    advisory.CVSSV40Threat:
-      description: advisory.CVSSV40Threat
-      example:
-        baseThreatSeverity: baseThreatSeverity
-        exploitMaturity: exploitMaturity
-        baseThreatScore: 5.962133916683182
-      properties:
-        baseThreatScore:
-          type: number
-        baseThreatSeverity:
-          type: string
-        exploitMaturity:
           type: string
     advisory.CWENode:
       description: advisory.CWENode
@@ -172321,71 +172317,6 @@ components:
           uniqueItems: false
         updated_at:
           type: string
-    api.BaseMetricV2:
-      description: api.BaseMetricV2
-      example:
-        severity: severity
-        exploitabilityScore: 1.4658129805029452
-        obtainAllPrivilege: true
-        userInteractionRequired: true
-        obtainOtherPrivilege: true
-        cvssV2:
-          accessComplexity: accessComplexity
-          confidentialityImpact: confidentialityImpact
-          availabilityImpact: availabilityImpact
-          integrityImpact: integrityImpact
-          baseScore: 6.027456183070403
-          vectorString: vectorString
-          version: version
-          accessVector: accessVector
-          authentication: authentication
-        acInsufInfo: true
-        impactScore: 5.962133916683182
-        obtainUserPrivilege: true
-      properties:
-        acInsufInfo:
-          type: boolean
-        cvssV2:
-          $ref: '#/components/schemas/api.CVSSV2'
-        exploitabilityScore:
-          type: number
-        impactScore:
-          type: number
-        obtainAllPrivilege:
-          type: boolean
-        obtainOtherPrivilege:
-          type: boolean
-        obtainUserPrivilege:
-          type: boolean
-        severity:
-          type: string
-        userInteractionRequired:
-          type: boolean
-    api.BaseMetricV3:
-      description: api.BaseMetricV3
-      example:
-        exploitabilityScore: 2.3021358869347655
-        cvssV3:
-          baseSeverity: baseSeverity
-          confidentialityImpact: confidentialityImpact
-          attackComplexity: attackComplexity
-          scope: scope
-          attackVector: attackVector
-          availabilityImpact: availabilityImpact
-          integrityImpact: integrityImpact
-          baseScore: 5.637376656633329
-          privilegesRequired: privilegesRequired
-          vectorString: vectorString
-          userInteraction: userInteraction
-          version: version
-        impactScore: 7.061401241503109
-      properties:
-        cvssV3:
-          $ref: '#/components/schemas/api.CVSSV3'
-        exploitabilityScore:
-          type: number
-        impactScore:
-          type: number
     api.C2Frequency:
       description: api.C2Frequency
       example:
@@ -172433,112 +172364,6 @@ components:
           type: string
         version:
           type: string
-    api.CPEMatch:
-      description: api.CPEMatch
-      example:
-        vulnerable: true
-        cpe23Uri: cpe23Uri
-        versionStartExcluding: versionStartExcluding
-        cpe22Uri: cpe22Uri
-        versionEndExcluding: versionEndExcluding
-        cpe_name:
-        - cpe23Uri: cpe23Uri
-          cpe22Uri: cpe22Uri
-          lastModifiedDate: lastModifiedDate
-        - cpe23Uri: cpe23Uri
-          cpe22Uri: cpe22Uri
-          lastModifiedDate: lastModifiedDate
-        versionEndIncluding: versionEndIncluding
-        versionStartIncluding: versionStartIncluding
-      properties:
-        cpe22Uri:
-          type: string
-        cpe23Uri:
-          type: string
-        cpe_name:
-          items:
-            $ref: '#/components/schemas/api.CPEName'
-          type: array
-          uniqueItems: false
-        versionEndExcluding:
-          type: string
-        versionEndIncluding:
-          type: string
-        versionStartExcluding:
-          type: string
-        versionStartIncluding:
-          type: string
-        vulnerable:
-          type: boolean
-    api.CPEName:
-      description: api.CPEName
-      example:
-        cpe23Uri: cpe23Uri
-        cpe22Uri: cpe22Uri
-        lastModifiedDate: lastModifiedDate
-      properties:
-        cpe22Uri:
-          type: string
-        cpe23Uri:
-          type: string
-        lastModifiedDate:
-          type: string
-    api.CVE:
-      description: api.CVE
-      example:
-        data_format: data_format
-        references:
-          reference_data:
-          - refsource: refsource
-            name: name
-            url: url
-            tags:
-            - tags
-            - tags
-          - refsource: refsource
-            name: name
-            url: url
-            tags:
-            - tags
-            - tags
-        data_version: data_version
-        data_type: data_type
-        description:
-          description_data:
-          - lang: lang
-            value: value
-          - lang: lang
-            value: value
-        problemtype:
-          problemtype_data:
-          - description:
-            - lang: lang
-              value: value
-            - lang: lang
-              value: value
-          - description:
-            - lang: lang
-              value: value
-            - lang: lang
-              value: value
-        CVE_data_meta:
-          ASSIGNER: ASSIGNER
-          ID: ID
-      properties:
-        CVE_data_meta:
-          $ref: '#/components/schemas/api.CVEDataMeta'
-        data_format:
-          type: string
-        data_type:
-          type: string
-        data_version:
-          type: string
-        description:
-          $ref: '#/components/schemas/api.Description'
-        problemtype:
-          $ref: '#/components/schemas/api.ProblemType'
-        references:
-          $ref: '#/components/schemas/api.References'
     api.CVEConfirmed:
       description: api.CVEConfirmed
       example:
@@ -172548,185 +172373,6 @@ components:
         confirmed:
           type: boolean
         cve_id:
-          type: string
-    api.CVEDataMeta:
-      description: api.CVEDataMeta
-      example:
-        ASSIGNER: ASSIGNER
-        ID: ID
-      properties:
-        ASSIGNER:
-          type: string
-        ID:
-          type: string
-    api.CVEDataMetaExtended:
-      description: api.CVEDataMetaExtended
-      example:
-        STATUS: STATUS
-        ASSIGNER: ASSIGNER
-        ALIAS: ALIAS
-        ID: ID
-      properties:
-        ALIAS:
-          type: string
-        ASSIGNER:
-          type: string
-        ID:
-          type: string
-        STATUS:
-          type: string
-    api.CVEExtended:
-      description: api.CVEExtended
-      example:
-        data_format: data_format
-        categorization:
-          tags:
-          - tags
-          - tags
-        references:
-          reference_data:
-          - date_added: date_added
-            refsource: refsource
-            name: name
-            external_id: external_id
-            previous_url: previous_url
-            lang: lang
-            url: url
-            status: status
-            tags:
-            - tags
-            - tags
-          - date_added: date_added
-            refsource: refsource
-            name: name
-            external_id: external_id
-            previous_url: previous_url
-            lang: lang
-            url: url
-            status: status
-            tags:
-            - tags
-            - tags
-        data_version: data_version
-        data_type: data_type
-        description:
-          description_data:
-          - lang: lang
-            value: value
-          - lang: lang
-            value: value
-        problemtype:
-          problemtype_data:
-          - description:
-            - name: name
-              lang: lang
-              value: value
-              url: url
-            - name: name
-              lang: lang
-              value: value
-              url: url
-          - description:
-            - name: name
-              lang: lang
-              value: value
-              url: url
-            - name: name
-              lang: lang
-              value: value
-              url: url
-        CVE_data_meta:
-          STATUS: STATUS
-          ASSIGNER: ASSIGNER
-          ALIAS: ALIAS
-          ID: ID
-      properties:
-        CVE_data_meta:
-          $ref: '#/components/schemas/api.CVEDataMetaExtended'
-        categorization:
-          $ref: '#/components/schemas/api.CategorizationExtended'
-        data_format:
-          type: string
-        data_type:
-          type: string
-        data_version:
-          type: string
-        description:
-          $ref: '#/components/schemas/api.Description'
-        problemtype:
-          $ref: '#/components/schemas/api.ProblemTypeExtended'
-        references:
-          $ref: '#/components/schemas/api.ReferencesExtended'
-    api.CVSSV2:
-      description: api.CVSSV2
-      example:
-        accessComplexity: accessComplexity
-        confidentialityImpact: confidentialityImpact
-        availabilityImpact: availabilityImpact
-        integrityImpact: integrityImpact
-        baseScore: 6.027456183070403
-        vectorString: vectorString
-        version: version
-        accessVector: accessVector
-        authentication: authentication
-      properties:
-        accessComplexity:
-          type: string
-        accessVector:
-          type: string
-        authentication:
-          type: string
-        availabilityImpact:
-          type: string
-        baseScore:
-          type: number
-        confidentialityImpact:
-          type: string
-        integrityImpact:
-          type: string
-        vectorString:
-          type: string
-        version:
-          type: string
-    api.CVSSV3:
-      description: api.CVSSV3
-      example:
-        baseSeverity: baseSeverity
-        confidentialityImpact: confidentialityImpact
-        attackComplexity: attackComplexity
-        scope: scope
-        attackVector: attackVector
-        availabilityImpact: availabilityImpact
-        integrityImpact: integrityImpact
-        baseScore: 5.637376656633329
-        privilegesRequired: privilegesRequired
-        vectorString: vectorString
-        userInteraction: userInteraction
-        version: version
-      properties:
-        attackComplexity:
-          type: string
-        attackVector:
-          type: string
-        availabilityImpact:
-          type: string
-        baseScore:
-          type: number
-        baseSeverity:
-          type: string
-        confidentialityImpact:
-          type: string
-        integrityImpact:
-          type: string
-        privilegesRequired:
-          type: string
-        scope:
-          type: string
-        userInteraction:
-          type: string
-        vectorString:
-          type: string
-        version:
           type: string
     api.CWE:
       description: api.CWE
@@ -172809,867 +172455,9 @@ components:
           type: string
         ja4:
           type: string
-    api.Configurations:
-      description: api.Configurations
-      example:
-        nodes:
-        - cpe_match:
-          - vulnerable: true
-            cpe23Uri: cpe23Uri
-            versionStartExcluding: versionStartExcluding
-            cpe22Uri: cpe22Uri
-            versionEndExcluding: versionEndExcluding
-            cpe_name:
-            - cpe23Uri: cpe23Uri
-              cpe22Uri: cpe22Uri
-              lastModifiedDate: lastModifiedDate
-            - cpe23Uri: cpe23Uri
-              cpe22Uri: cpe22Uri
-              lastModifiedDate: lastModifiedDate
-            versionEndIncluding: versionEndIncluding
-            versionStartIncluding: versionStartIncluding
-          - vulnerable: true
-            cpe23Uri: cpe23Uri
-            versionStartExcluding: versionStartExcluding
-            cpe22Uri: cpe22Uri
-            versionEndExcluding: versionEndExcluding
-            cpe_name:
-            - cpe23Uri: cpe23Uri
-              cpe22Uri: cpe22Uri
-              lastModifiedDate: lastModifiedDate
-            - cpe23Uri: cpe23Uri
-              cpe22Uri: cpe22Uri
-              lastModifiedDate: lastModifiedDate
-            versionEndIncluding: versionEndIncluding
-            versionStartIncluding: versionStartIncluding
-          children:
-          - null
-          - null
-          operator: operator
-        - cpe_match:
-          - vulnerable: true
-            cpe23Uri: cpe23Uri
-            versionStartExcluding: versionStartExcluding
-            cpe22Uri: cpe22Uri
-            versionEndExcluding: versionEndExcluding
-            cpe_name:
-            - cpe23Uri: cpe23Uri
-              cpe22Uri: cpe22Uri
-              lastModifiedDate: lastModifiedDate
-            - cpe23Uri: cpe23Uri
-              cpe22Uri: cpe22Uri
-              lastModifiedDate: lastModifiedDate
-            versionEndIncluding: versionEndIncluding
-            versionStartIncluding: versionStartIncluding
-          - vulnerable: true
-            cpe23Uri: cpe23Uri
-            versionStartExcluding: versionStartExcluding
-            cpe22Uri: cpe22Uri
-            versionEndExcluding: versionEndExcluding
-            cpe_name:
-            - cpe23Uri: cpe23Uri
-              cpe22Uri: cpe22Uri
-              lastModifiedDate: lastModifiedDate
-            - cpe23Uri: cpe23Uri
-              cpe22Uri: cpe22Uri
-              lastModifiedDate: lastModifiedDate
-            versionEndIncluding: versionEndIncluding
-            versionStartIncluding: versionStartIncluding
-          children:
-          - null
-          - null
-          operator: operator
-        CVE_data_version: CVE_data_version
-      properties:
-        CVE_data_version:
-          type: string
-        nodes:
-          items:
-            $ref: '#/components/schemas/api.Nodes'
-          type: array
-          uniqueItems: false
-    api.CveItems:
-      description: api.CveItems
-      example:
-        vcConfigurations:
-          nodes:
-          - cpe_match:
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            children:
-            - null
-            - null
-            operator: operator
-          - cpe_match:
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            children:
-            - null
-            - null
-            operator: operator
-          CVE_data_version: CVE_data_version
-        vcVulnerableCPEs:
-        - vcVulnerableCPEs
-        - vcVulnerableCPEs
-        cve:
-          data_format: data_format
-          references:
-            reference_data:
-            - refsource: refsource
-              name: name
-              url: url
-              tags:
-              - tags
-              - tags
-            - refsource: refsource
-              name: name
-              url: url
-              tags:
-              - tags
-              - tags
-          data_version: data_version
-          data_type: data_type
-          description:
-            description_data:
-            - lang: lang
-              value: value
-            - lang: lang
-              value: value
-          problemtype:
-            problemtype_data:
-            - description:
-              - lang: lang
-                value: value
-              - lang: lang
-                value: value
-            - description:
-              - lang: lang
-                value: value
-              - lang: lang
-                value: value
-          CVE_data_meta:
-            ASSIGNER: ASSIGNER
-            ID: ID
-        lastModifiedDate: lastModifiedDate
-        configurations:
-          nodes:
-          - cpe_match:
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            children:
-            - null
-            - null
-            operator: operator
-          - cpe_match:
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            children:
-            - null
-            - null
-            operator: operator
-          CVE_data_version: CVE_data_version
-        impact:
-          metricV40:
-            modifiedSubConfidentialityImpact: modifiedSubConfidentialityImpact
-            modifiedPrivilegesRequired: modifiedPrivilegesRequired
-            modifiedVulnIntegrityImpact: modifiedVulnIntegrityImpact
-            subConfidentialityImpact: subConfidentialityImpact
-            baseScore: 4.145608029883936
-            privilegesRequired: privilegesRequired
-            Recovery: Recovery
-            integrityRequirement: integrityRequirement
-            userInteraction: userInteraction
-            availabilityRequirement: availabilityRequirement
-            subAvailabilityImpact: subAvailabilityImpact
-            providerUrgency: providerUrgency
-            attackComplexity: attackComplexity
-            attackVector: attackVector
-            modifiedVulnAvailabilityImpact: modifiedVulnAvailabilityImpact
-            exploitMaturity: exploitMaturity
-            Safety: Safety
-            vectorString: vectorString
-            valueDensity: valueDensity
-            modifiedSubIntegrityImpact: modifiedSubIntegrityImpact
-            modifiedSubAvailabilityImpact: modifiedSubAvailabilityImpact
-            vulnerabilityResponseEffort: vulnerabilityResponseEffort
-            modifiedAttackVector: modifiedAttackVector
-            modifiedVulnConfidentialityImpact: modifiedVulnConfidentialityImpact
-            subIntegrityImpact: subIntegrityImpact
-            confidentialityRequirement: confidentialityRequirement
-            version: version
-            modifiedUserInteraction: modifiedUserInteraction
-            Automatable: Automatable
-            modifiedAttackComplexity: modifiedAttackComplexity
-            baseSeverity: baseSeverity
-            vulnAvailabilityImpact: vulnAvailabilityImpact
-            vulnConfidentialityImpact: vulnConfidentialityImpact
-            attackRequirements: attackRequirements
-            vulnIntegrityImpact: vulnIntegrityImpact
-            modifiedAttackRequirements: modifiedAttackRequirements
-          ssvc:
-          - exploitation: exploitation
-            automatable: automatable
-            technicalImpact: technicalImpact
-            source: source
-          - exploitation: exploitation
-            automatable: automatable
-            technicalImpact: technicalImpact
-            source: source
-          baseMetricV2:
-            severity: severity
-            exploitabilityScore: 1.4658129805029452
-            obtainAllPrivilege: true
-            userInteractionRequired: true
-            obtainOtherPrivilege: true
-            cvssV2:
-              accessComplexity: accessComplexity
-              confidentialityImpact: confidentialityImpact
-              availabilityImpact: availabilityImpact
-              integrityImpact: integrityImpact
-              baseScore: 6.027456183070403
-              vectorString: vectorString
-              version: version
-              accessVector: accessVector
-              authentication: authentication
-            acInsufInfo: true
-            impactScore: 5.962133916683182
-            obtainUserPrivilege: true
-          baseMetricV3:
-            exploitabilityScore: 2.3021358869347655
-            cvssV3:
-              baseSeverity: baseSeverity
-              confidentialityImpact: confidentialityImpact
-              attackComplexity: attackComplexity
-              scope: scope
-              attackVector: attackVector
-              availabilityImpact: availabilityImpact
-              integrityImpact: integrityImpact
-              baseScore: 5.637376656633329
-              privilegesRequired: privilegesRequired
-              vectorString: vectorString
-              userInteraction: userInteraction
-              version: version
-            impactScore: 7.061401241503109
-        publishedDate: publishedDate
-      properties:
-        configurations:
-          $ref: '#/components/schemas/api.Configurations'
-        cve:
-          $ref: '#/components/schemas/api.CVE'
-        impact:
-          $ref: '#/components/schemas/api.Impact'
-        lastModifiedDate:
-          type: string
-        publishedDate:
-          type: string
-        vcConfigurations:
-          $ref: '#/components/schemas/api.Configurations'
-        vcVulnerableCPEs:
-          items:
-            type: string
-          type: array
-          uniqueItems: false
-    api.CveItemsExtended:
-      description: api.CveItemsExtended
-      example:
-        vcVulnerableCPEs:
-        - vcVulnerableCPEs
-        - vcVulnerableCPEs
-        lastModifiedDate: lastModifiedDate
-        configurations:
-          nodes:
-          - cpe_match:
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            children:
-            - null
-            - null
-            operator: operator
-          - cpe_match:
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            children:
-            - null
-            - null
-            operator: operator
-          CVE_data_version: CVE_data_version
-        impact:
-          epss:
-            epss_score: 7.061401241503109
-            last_modified: last_modified
-            epss_percentile: 2.3021358869347655
-          metricV40:
-            modifiedSubConfidentialityImpact: modifiedSubConfidentialityImpact
-            modifiedPrivilegesRequired: modifiedPrivilegesRequired
-            modifiedVulnIntegrityImpact: modifiedVulnIntegrityImpact
-            subConfidentialityImpact: subConfidentialityImpact
-            baseScore: 4.145608029883936
-            privilegesRequired: privilegesRequired
-            Recovery: Recovery
-            integrityRequirement: integrityRequirement
-            userInteraction: userInteraction
-            availabilityRequirement: availabilityRequirement
-            subAvailabilityImpact: subAvailabilityImpact
-            providerUrgency: providerUrgency
-            attackComplexity: attackComplexity
-            attackVector: attackVector
-            modifiedVulnAvailabilityImpact: modifiedVulnAvailabilityImpact
-            exploitMaturity: exploitMaturity
-            Safety: Safety
-            vectorString: vectorString
-            valueDensity: valueDensity
-            modifiedSubIntegrityImpact: modifiedSubIntegrityImpact
-            modifiedSubAvailabilityImpact: modifiedSubAvailabilityImpact
-            vulnerabilityResponseEffort: vulnerabilityResponseEffort
-            modifiedAttackVector: modifiedAttackVector
-            modifiedVulnConfidentialityImpact: modifiedVulnConfidentialityImpact
-            subIntegrityImpact: subIntegrityImpact
-            confidentialityRequirement: confidentialityRequirement
-            version: version
-            modifiedUserInteraction: modifiedUserInteraction
-            Automatable: Automatable
-            modifiedAttackComplexity: modifiedAttackComplexity
-            baseSeverity: baseSeverity
-            vulnAvailabilityImpact: vulnAvailabilityImpact
-            vulnConfidentialityImpact: vulnConfidentialityImpact
-            attackRequirements: attackRequirements
-            vulnIntegrityImpact: vulnIntegrityImpact
-            modifiedAttackRequirements: modifiedAttackRequirements
-          temporalV3Corrected:
-            cvssV3:
-              temporalScore: 1.4658129805029452
-              reportConfidence: reportConfidence
-              vectorString: vectorString
-              version: version
-              remediationLevel: remediationLevel
-              exploitCodeMaturity: exploitCodeMaturity
-          threatMetricV40:
-            baseThreatSeverity: baseThreatSeverity
-            exploitMaturity: exploitMaturity
-            baseThreatScore: 5.962133916683182
-          correctedBaseMetricV3:
-            exploitabilityScore: 2.3021358869347655
-            cvssV3:
-              baseSeverity: baseSeverity
-              confidentialityImpact: confidentialityImpact
-              attackComplexity: attackComplexity
-              scope: scope
-              attackVector: attackVector
-              availabilityImpact: availabilityImpact
-              integrityImpact: integrityImpact
-              baseScore: 5.637376656633329
-              privilegesRequired: privilegesRequired
-              vectorString: vectorString
-              userInteraction: userInteraction
-              version: version
-            impactScore: 7.061401241503109
-          temporalMetricV3:
-            cvssV3:
-              temporalScore: 1.4658129805029452
-              reportConfidence: reportConfidence
-              vectorString: vectorString
-              version: version
-              remediationLevel: remediationLevel
-              exploitCodeMaturity: exploitCodeMaturity
-          ssvc:
-          - exploitation: exploitation
-            automatable: automatable
-            technicalImpact: technicalImpact
-            source: source
-          - exploitation: exploitation
-            automatable: automatable
-            technicalImpact: technicalImpact
-            source: source
-          temporalMetricV2:
-            cvssV2:
-              temporalScore: 6.027456183070403
-              reportConfidence: reportConfidence
-              vectorString: vectorString
-              exploitability: exploitability
-              version: version
-              remediationLevel: remediationLevel
-          baseMetricV2:
-            severity: severity
-            exploitabilityScore: 1.4658129805029452
-            obtainAllPrivilege: true
-            userInteractionRequired: true
-            obtainOtherPrivilege: true
-            cvssV2:
-              accessComplexity: accessComplexity
-              confidentialityImpact: confidentialityImpact
-              availabilityImpact: availabilityImpact
-              integrityImpact: integrityImpact
-              baseScore: 6.027456183070403
-              vectorString: vectorString
-              version: version
-              accessVector: accessVector
-              authentication: authentication
-            acInsufInfo: true
-            impactScore: 5.962133916683182
-            obtainUserPrivilege: true
-          baseMetricV3:
-            exploitabilityScore: 2.3021358869347655
-            cvssV3:
-              baseSeverity: baseSeverity
-              confidentialityImpact: confidentialityImpact
-              attackComplexity: attackComplexity
-              scope: scope
-              attackVector: attackVector
-              availabilityImpact: availabilityImpact
-              integrityImpact: integrityImpact
-              baseScore: 5.637376656633329
-              privilegesRequired: privilegesRequired
-              vectorString: vectorString
-              userInteraction: userInteraction
-              version: version
-            impactScore: 7.061401241503109
-        related_attack_patterns:
-        - capec_name: capec_name
-          capec_id: capec_id
-          capec_url: capec_url
-          lang: lang
-        - capec_name: capec_name
-          capec_id: capec_id
-          capec_url: capec_url
-          lang: lang
-        date_added: date_added
-        vcConfigurations:
-          nodes:
-          - cpe_match:
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            children:
-            - null
-            - null
-            operator: operator
-          - cpe_match:
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            - vulnerable: true
-              cpe23Uri: cpe23Uri
-              versionStartExcluding: versionStartExcluding
-              cpe22Uri: cpe22Uri
-              versionEndExcluding: versionEndExcluding
-              cpe_name:
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              - cpe23Uri: cpe23Uri
-                cpe22Uri: cpe22Uri
-                lastModifiedDate: lastModifiedDate
-              versionEndIncluding: versionEndIncluding
-              versionStartIncluding: versionStartIncluding
-            children:
-            - null
-            - null
-            operator: operator
-          CVE_data_version: CVE_data_version
-        cve:
-          data_format: data_format
-          categorization:
-            tags:
-            - tags
-            - tags
-          references:
-            reference_data:
-            - date_added: date_added
-              refsource: refsource
-              name: name
-              external_id: external_id
-              previous_url: previous_url
-              lang: lang
-              url: url
-              status: status
-              tags:
-              - tags
-              - tags
-            - date_added: date_added
-              refsource: refsource
-              name: name
-              external_id: external_id
-              previous_url: previous_url
-              lang: lang
-              url: url
-              status: status
-              tags:
-              - tags
-              - tags
-          data_version: data_version
-          data_type: data_type
-          description:
-            description_data:
-            - lang: lang
-              value: value
-            - lang: lang
-              value: value
-          problemtype:
-            problemtype_data:
-            - description:
-              - name: name
-                lang: lang
-                value: value
-                url: url
-              - name: name
-                lang: lang
-                value: value
-                url: url
-            - description:
-              - name: name
-                lang: lang
-                value: value
-                url: url
-              - name: name
-                lang: lang
-                value: value
-                url: url
-          CVE_data_meta:
-            STATUS: STATUS
-            ASSIGNER: ASSIGNER
-            ALIAS: ALIAS
-            ID: ID
-        documentGenerationDate: documentGenerationDate
-        mitre_attack_techniques:
-        - domain: domain
-          name: name
-          subtechnique: true
-          tactics:
-          - tactics
-          - tactics
-          id: id
-          mitigations:
-          - mitigation_url: mitigation_url
-            description: description
-            id: id
-          - mitigation_url: mitigation_url
-            description: description
-            id: id
-          d3fendmapping:
-          - d3fendtechniques:
-            - id: id
-              url: url
-            - id: id
-              url: url
-            id: id
-          - d3fendtechniques:
-            - id: id
-              url: url
-            - id: id
-              url: url
-            id: id
-          url: url
-          detections:
-          - datacomponent: datacomponent
-            datasource: datasource
-            detects: detects
-            id: id
-          - datacomponent: datacomponent
-            datasource: datasource
-            detects: detects
-            id: id
-        - domain: domain
-          name: name
-          subtechnique: true
-          tactics:
-          - tactics
-          - tactics
-          id: id
-          mitigations:
-          - mitigation_url: mitigation_url
-            description: description
-            id: id
-          - mitigation_url: mitigation_url
-            description: description
-            id: id
-          d3fendmapping:
-          - d3fendtechniques:
-            - id: id
-              url: url
-            - id: id
-              url: url
-            id: id
-          - d3fendtechniques:
-            - id: id
-              url: url
-            - id: id
-              url: url
-            id: id
-          url: url
-          detections:
-          - datacomponent: datacomponent
-            datasource: datasource
-            detects: detects
-            id: id
-          - datacomponent: datacomponent
-            datasource: datasource
-            detects: detects
-            id: id
-        publishedDate: publishedDate
-        _timestamp: _timestamp
-        vulnerable_cpes:
-        - vulnerable_cpes
-        - vulnerable_cpes
-      properties:
-        _timestamp:
-          type: string
-        configurations:
-          $ref: '#/components/schemas/api.Configurations'
-        cve:
-          $ref: '#/components/schemas/api.CVEExtended'
-        date_added:
-          type: string
-        documentGenerationDate:
-          description: the deep tag instructs deep.Equal to ignore this field (used
-            during OpenSearch loading)
-          type: string
-        impact:
-          $ref: '#/components/schemas/api.ImpactExtended'
-        lastModifiedDate:
-          type: string
-        mitre_attack_techniques:
-          items:
-            $ref: '#/components/schemas/api.MitreAttackTech'
-          type: array
-          uniqueItems: false
-        publishedDate:
-          type: string
-        related_attack_patterns:
-          items:
-            $ref: '#/components/schemas/api.RelatedAttackPattern'
-          type: array
-          uniqueItems: false
-        vcConfigurations:
-          $ref: '#/components/schemas/api.Configurations'
-        vcVulnerableCPEs:
-          items:
-            type: string
-          type: array
-          uniqueItems: false
-        vulnerable_cpes:
-          items:
-            type: string
-          type: array
-          uniqueItems: false
     api.DateTime:
       description: api.DateTime
       type: object
-    api.Description:
-      description: api.Description
-      example:
-        description_data:
-        - lang: lang
-          value: value
-        - lang: lang
-          value: value
-      properties:
-        description_data:
-          items:
-            $ref: '#/components/schemas/api.DescriptionData'
-          type: array
-          uniqueItems: false
-    api.DescriptionData:
-      description: api.DescriptionData
-      example:
-        lang: lang
-        value: value
-      properties:
-        lang:
-          type: string
-        value:
-          type: string
     api.EPSS:
       description: exclude EPSS from changelog
       example:
@@ -174032,258 +172820,6 @@ components:
           type: string
         url:
           type: string
-    api.Impact:
-      description: api.Impact
-      example:
-        metricV40:
-          modifiedSubConfidentialityImpact: modifiedSubConfidentialityImpact
-          modifiedPrivilegesRequired: modifiedPrivilegesRequired
-          modifiedVulnIntegrityImpact: modifiedVulnIntegrityImpact
-          subConfidentialityImpact: subConfidentialityImpact
-          baseScore: 4.145608029883936
-          privilegesRequired: privilegesRequired
-          Recovery: Recovery
-          integrityRequirement: integrityRequirement
-          userInteraction: userInteraction
-          availabilityRequirement: availabilityRequirement
-          subAvailabilityImpact: subAvailabilityImpact
-          providerUrgency: providerUrgency
-          attackComplexity: attackComplexity
-          attackVector: attackVector
-          modifiedVulnAvailabilityImpact: modifiedVulnAvailabilityImpact
-          exploitMaturity: exploitMaturity
-          Safety: Safety
-          vectorString: vectorString
-          valueDensity: valueDensity
-          modifiedSubIntegrityImpact: modifiedSubIntegrityImpact
-          modifiedSubAvailabilityImpact: modifiedSubAvailabilityImpact
-          vulnerabilityResponseEffort: vulnerabilityResponseEffort
-          modifiedAttackVector: modifiedAttackVector
-          modifiedVulnConfidentialityImpact: modifiedVulnConfidentialityImpact
-          subIntegrityImpact: subIntegrityImpact
-          confidentialityRequirement: confidentialityRequirement
-          version: version
-          modifiedUserInteraction: modifiedUserInteraction
-          Automatable: Automatable
-          modifiedAttackComplexity: modifiedAttackComplexity
-          baseSeverity: baseSeverity
-          vulnAvailabilityImpact: vulnAvailabilityImpact
-          vulnConfidentialityImpact: vulnConfidentialityImpact
-          attackRequirements: attackRequirements
-          vulnIntegrityImpact: vulnIntegrityImpact
-          modifiedAttackRequirements: modifiedAttackRequirements
-        ssvc:
-        - exploitation: exploitation
-          automatable: automatable
-          technicalImpact: technicalImpact
-          source: source
-        - exploitation: exploitation
-          automatable: automatable
-          technicalImpact: technicalImpact
-          source: source
-        baseMetricV2:
-          severity: severity
-          exploitabilityScore: 1.4658129805029452
-          obtainAllPrivilege: true
-          userInteractionRequired: true
-          obtainOtherPrivilege: true
-          cvssV2:
-            accessComplexity: accessComplexity
-            confidentialityImpact: confidentialityImpact
-            availabilityImpact: availabilityImpact
-            integrityImpact: integrityImpact
-            baseScore: 6.027456183070403
-            vectorString: vectorString
-            version: version
-            accessVector: accessVector
-            authentication: authentication
-          acInsufInfo: true
-          impactScore: 5.962133916683182
-          obtainUserPrivilege: true
-        baseMetricV3:
-          exploitabilityScore: 2.3021358869347655
-          cvssV3:
-            baseSeverity: baseSeverity
-            confidentialityImpact: confidentialityImpact
-            attackComplexity: attackComplexity
-            scope: scope
-            attackVector: attackVector
-            availabilityImpact: availabilityImpact
-            integrityImpact: integrityImpact
-            baseScore: 5.637376656633329
-            privilegesRequired: privilegesRequired
-            vectorString: vectorString
-            userInteraction: userInteraction
-            version: version
-          impactScore: 7.061401241503109
-      properties:
-        baseMetricV2:
-          $ref: '#/components/schemas/api.BaseMetricV2'
-        baseMetricV3:
-          $ref: '#/components/schemas/api.BaseMetricV3'
-        metricV40:
-          $ref: '#/components/schemas/advisory.CVSSV40'
-        ssvc:
-          items:
-            $ref: '#/components/schemas/api.SSVC'
-          type: array
-          uniqueItems: false
-    api.ImpactExtended:
-      description: api.ImpactExtended
-      example:
-        epss:
-          epss_score: 7.061401241503109
-          last_modified: last_modified
-          epss_percentile: 2.3021358869347655
-        metricV40:
-          modifiedSubConfidentialityImpact: modifiedSubConfidentialityImpact
-          modifiedPrivilegesRequired: modifiedPrivilegesRequired
-          modifiedVulnIntegrityImpact: modifiedVulnIntegrityImpact
-          subConfidentialityImpact: subConfidentialityImpact
-          baseScore: 4.145608029883936
-          privilegesRequired: privilegesRequired
-          Recovery: Recovery
-          integrityRequirement: integrityRequirement
-          userInteraction: userInteraction
-          availabilityRequirement: availabilityRequirement
-          subAvailabilityImpact: subAvailabilityImpact
-          providerUrgency: providerUrgency
-          attackComplexity: attackComplexity
-          attackVector: attackVector
-          modifiedVulnAvailabilityImpact: modifiedVulnAvailabilityImpact
-          exploitMaturity: exploitMaturity
-          Safety: Safety
-          vectorString: vectorString
-          valueDensity: valueDensity
-          modifiedSubIntegrityImpact: modifiedSubIntegrityImpact
-          modifiedSubAvailabilityImpact: modifiedSubAvailabilityImpact
-          vulnerabilityResponseEffort: vulnerabilityResponseEffort
-          modifiedAttackVector: modifiedAttackVector
-          modifiedVulnConfidentialityImpact: modifiedVulnConfidentialityImpact
-          subIntegrityImpact: subIntegrityImpact
-          confidentialityRequirement: confidentialityRequirement
-          version: version
-          modifiedUserInteraction: modifiedUserInteraction
-          Automatable: Automatable
-          modifiedAttackComplexity: modifiedAttackComplexity
-          baseSeverity: baseSeverity
-          vulnAvailabilityImpact: vulnAvailabilityImpact
-          vulnConfidentialityImpact: vulnConfidentialityImpact
-          attackRequirements: attackRequirements
-          vulnIntegrityImpact: vulnIntegrityImpact
-          modifiedAttackRequirements: modifiedAttackRequirements
-        temporalV3Corrected:
-          cvssV3:
-            temporalScore: 1.4658129805029452
-            reportConfidence: reportConfidence
-            vectorString: vectorString
-            version: version
-            remediationLevel: remediationLevel
-            exploitCodeMaturity: exploitCodeMaturity
-        threatMetricV40:
-          baseThreatSeverity: baseThreatSeverity
-          exploitMaturity: exploitMaturity
-          baseThreatScore: 5.962133916683182
-        correctedBaseMetricV3:
-          exploitabilityScore: 2.3021358869347655
-          cvssV3:
-            baseSeverity: baseSeverity
-            confidentialityImpact: confidentialityImpact
-            attackComplexity: attackComplexity
-            scope: scope
-            attackVector: attackVector
-            availabilityImpact: availabilityImpact
-            integrityImpact: integrityImpact
-            baseScore: 5.637376656633329
-            privilegesRequired: privilegesRequired
-            vectorString: vectorString
-            userInteraction: userInteraction
-            version: version
-          impactScore: 7.061401241503109
-        temporalMetricV3:
-          cvssV3:
-            temporalScore: 1.4658129805029452
-            reportConfidence: reportConfidence
-            vectorString: vectorString
-            version: version
-            remediationLevel: remediationLevel
-            exploitCodeMaturity: exploitCodeMaturity
-        ssvc:
-        - exploitation: exploitation
-          automatable: automatable
-          technicalImpact: technicalImpact
-          source: source
-        - exploitation: exploitation
-          automatable: automatable
-          technicalImpact: technicalImpact
-          source: source
-        temporalMetricV2:
-          cvssV2:
-            temporalScore: 6.027456183070403
-            reportConfidence: reportConfidence
-            vectorString: vectorString
-            exploitability: exploitability
-            version: version
-            remediationLevel: remediationLevel
-        baseMetricV2:
-          severity: severity
-          exploitabilityScore: 1.4658129805029452
-          obtainAllPrivilege: true
-          userInteractionRequired: true
-          obtainOtherPrivilege: true
-          cvssV2:
-            accessComplexity: accessComplexity
-            confidentialityImpact: confidentialityImpact
-            availabilityImpact: availabilityImpact
-            integrityImpact: integrityImpact
-            baseScore: 6.027456183070403
-            vectorString: vectorString
-            version: version
-            accessVector: accessVector
-            authentication: authentication
-          acInsufInfo: true
-          impactScore: 5.962133916683182
-          obtainUserPrivilege: true
-        baseMetricV3:
-          exploitabilityScore: 2.3021358869347655
-          cvssV3:
-            baseSeverity: baseSeverity
-            confidentialityImpact: confidentialityImpact
-            attackComplexity: attackComplexity
-            scope: scope
-            attackVector: attackVector
-            availabilityImpact: availabilityImpact
-            integrityImpact: integrityImpact
-            baseScore: 5.637376656633329
-            privilegesRequired: privilegesRequired
-            vectorString: vectorString
-            userInteraction: userInteraction
-            version: version
-          impactScore: 7.061401241503109
-      properties:
-        baseMetricV2:
-          $ref: '#/components/schemas/api.BaseMetricV2'
-        baseMetricV3:
-          $ref: '#/components/schemas/api.BaseMetricV3'
-        correctedBaseMetricV3:
-          $ref: '#/components/schemas/api.BaseMetricV3'
-        epss:
-          $ref: '#/components/schemas/api.EPSS'
-        metricV40:
-          $ref: '#/components/schemas/advisory.CVSSV40'
-        ssvc:
-          items:
-            $ref: '#/components/schemas/api.SSVC'
-          type: array
-          uniqueItems: false
-        temporalMetricV2:
-          $ref: '#/components/schemas/api.TemporalMetricV2'
-        temporalMetricV3:
-          $ref: '#/components/schemas/api.TemporalMetricV3'
-        temporalV3Corrected:
-          $ref: '#/components/schemas/api.TemporalMetricV3'
-        threatMetricV40:
-          $ref: '#/components/schemas/advisory.CVSSV40Threat'
     api.InitialAccess:
       description: api.InitialAccess
       example:
@@ -179394,55 +177930,6 @@ components:
           type: string
         type:
           type: string
-    api.Nodes:
-      description: api.Nodes
-      example:
-        cpe_match:
-        - vulnerable: true
-          cpe23Uri: cpe23Uri
-          versionStartExcluding: versionStartExcluding
-          cpe22Uri: cpe22Uri
-          versionEndExcluding: versionEndExcluding
-          cpe_name:
-          - cpe23Uri: cpe23Uri
-            cpe22Uri: cpe22Uri
-            lastModifiedDate: lastModifiedDate
-          - cpe23Uri: cpe23Uri
-            cpe22Uri: cpe22Uri
-            lastModifiedDate: lastModifiedDate
-          versionEndIncluding: versionEndIncluding
-          versionStartIncluding: versionStartIncluding
-        - vulnerable: true
-          cpe23Uri: cpe23Uri
-          versionStartExcluding: versionStartExcluding
-          cpe22Uri: cpe22Uri
-          versionEndExcluding: versionEndExcluding
-          cpe_name:
-          - cpe23Uri: cpe23Uri
-            cpe22Uri: cpe22Uri
-            lastModifiedDate: lastModifiedDate
-          - cpe23Uri: cpe23Uri
-            cpe22Uri: cpe22Uri
-            lastModifiedDate: lastModifiedDate
-          versionEndIncluding: versionEndIncluding
-          versionStartIncluding: versionStartIncluding
-        children:
-        - null
-        - null
-        operator: operator
-      properties:
-        children:
-          items:
-            $ref: '#/components/schemas/api.Nodes'
-          type: array
-          uniqueItems: false
-        cpe_match:
-          items:
-            $ref: '#/components/schemas/api.CPEMatch'
-          type: array
-          uniqueItems: false
-        operator:
-          type: string
     api.NormalizedExploitV3Entry:
       description: api.NormalizedExploitV3Entry
       example:
@@ -179775,112 +178262,6 @@ components:
           type: string
         version:
           type: string
-    api.ProblemType:
-      description: api.ProblemType
-      example:
-        problemtype_data:
-        - description:
-          - lang: lang
-            value: value
-          - lang: lang
-            value: value
-        - description:
-          - lang: lang
-            value: value
-          - lang: lang
-            value: value
-      properties:
-        problemtype_data:
-          items:
-            $ref: '#/components/schemas/api.ProblemTypeData'
-          type: array
-          uniqueItems: false
-    api.ProblemTypeData:
-      description: api.ProblemTypeData
-      example:
-        description:
-        - lang: lang
-          value: value
-        - lang: lang
-          value: value
-      properties:
-        description:
-          items:
-            $ref: '#/components/schemas/api.ProblemTypeDescription'
-          type: array
-          uniqueItems: false
-    api.ProblemTypeDataExtended:
-      description: api.ProblemTypeDataExtended
-      example:
-        description:
-        - name: name
-          lang: lang
-          value: value
-          url: url
-        - name: name
-          lang: lang
-          value: value
-          url: url
-      properties:
-        description:
-          items:
-            $ref: '#/components/schemas/api.ProblemTypeDescriptionExtended'
-          type: array
-          uniqueItems: false
-    api.ProblemTypeDescription:
-      description: api.ProblemTypeDescription
-      example:
-        lang: lang
-        value: value
-      properties:
-        lang:
-          type: string
-        value:
-          type: string
-    api.ProblemTypeDescriptionExtended:
-      description: api.ProblemTypeDescriptionExtended
-      example:
-        name: name
-        lang: lang
-        value: value
-        url: url
-      properties:
-        lang:
-          type: string
-        name:
-          type: string
-        url:
-          type: string
-        value:
-          type: string
-    api.ProblemTypeExtended:
-      description: api.ProblemTypeExtended
-      example:
-        problemtype_data:
-        - description:
-          - name: name
-            lang: lang
-            value: value
-            url: url
-          - name: name
-            lang: lang
-            value: value
-            url: url
-        - description:
-          - name: name
-            lang: lang
-            value: value
-            url: url
-          - name: name
-            lang: lang
-            value: value
-            url: url
-      properties:
-        problemtype_data:
-          items:
-            $ref: '#/components/schemas/api.ProblemTypeDataExtended'
-          type: array
-          uniqueItems: false
     api.Reference:
       description: api.Reference
       example:
@@ -179898,123 +178279,6 @@ components:
           type: string
         type:
           type: string
-    api.ReferenceData:
-      description: api.ReferenceData
-      example:
-        refsource: refsource
-        name: name
-        url: url
-        tags:
-        - tags
-        - tags
-      properties:
-        name:
-          type: string
-        refsource:
-          type: string
-        tags:
-          items:
-            type: string
-          type: array
-          uniqueItems: false
-        url:
-          type: string
-    api.ReferenceDataExtended:
-      description: api.ReferenceDataExtended
-      example:
-        date_added: date_added
-        refsource: refsource
-        name: name
-        external_id: external_id
-        previous_url: previous_url
-        lang: lang
-        url: url
-        status: status
-        tags:
-        - tags
-        - tags
-      properties:
-        date_added:
-          type: string
-        external_id:
-          type: string
-        lang:
-          type: string
-        name:
-          type: string
-        previous_url:
-          type: string
-        refsource:
-          type: string
-        status:
-          type: string
-        tags:
-          items:
-            type: string
-          type: array
-          uniqueItems: false
-        url:
-          type: string
-    api.References:
-      description: api.References
-      example:
-        reference_data:
-        - refsource: refsource
-          name: name
-          url: url
-          tags:
-          - tags
-          - tags
-        - refsource: refsource
-          name: name
-          url: url
-          tags:
-          - tags
-          - tags
-      properties:
-        reference_data:
-          items:
-            $ref: '#/components/schemas/api.ReferenceData'
-          type: array
-          uniqueItems: false
-    api.ReferencesExtended:
-      description: api.ReferencesExtended
-      example:
-        reference_data:
-        - date_added: date_added
-          refsource: refsource
-          name: name
-          external_id: external_id
-          previous_url: previous_url
-          lang: lang
-          url: url
-          status: status
-          tags:
-          - tags
-          - tags
-        - date_added: date_added
-          refsource: refsource
-          name: name
-          external_id: external_id
-          previous_url: previous_url
-          lang: lang
-          url: url
-          status: status
-          tags:
-          - tags
-          - tags
-      properties:
-        reference_data:
-          description: "ExploitData     []NormalizedExploit       `json:\"exploit_data,omitempty\"\
-            `\n\t\tThreatActorData []ThreatActorExtended     `json:\"threat_actor_data,omitempty\"\
-            `\n\t\tRansomwareData  []RansomwareReferenceData `json:\"ransomware_data,omitempty\"\
-            `\n\t\tAdvisoryData    []AdvisoryExtended        `json:\"advisory_data,omitempty\"\
-            `\n\t\tIdentifierData  []IdentifierExtended      `json:\"identifier_data,omitempty\"\
-            `"
-          items:
-            $ref: '#/components/schemas/api.ReferenceDataExtended'
-          type: array
-          uniqueItems: false
     api.RelatedAttackPattern:
       description: api.RelatedAttackPattern
       example:
@@ -180212,76 +178476,6 @@ components:
           type: integer
         fingerprint_count:
           type: integer
-    api.TemporalCVSSV2:
-      description: api.TemporalCVSSV2
-      example:
-        temporalScore: 6.027456183070403
-        reportConfidence: reportConfidence
-        vectorString: vectorString
-        exploitability: exploitability
-        version: version
-        remediationLevel: remediationLevel
-      properties:
-        exploitability:
-          type: string
-        remediationLevel:
-          type: string
-        reportConfidence:
-          type: string
-        temporalScore:
-          type: number
-        vectorString:
-          type: string
-        version:
-          type: string
-    api.TemporalCVSSV3:
-      description: api.TemporalCVSSV3
-      example:
-        temporalScore: 1.4658129805029452
-        reportConfidence: reportConfidence
-        vectorString: vectorString
-        version: version
-        remediationLevel: remediationLevel
-        exploitCodeMaturity: exploitCodeMaturity
-      properties:
-        exploitCodeMaturity:
-          type: string
-        remediationLevel:
-          type: string
-        reportConfidence:
-          type: string
-        temporalScore:
-          type: number
-        vectorString:
-          type: string
-        version:
-          type: string
-    api.TemporalMetricV2:
-      description: api.TemporalMetricV2
-      example:
-        cvssV2:
-          temporalScore: 6.027456183070403
-          reportConfidence: reportConfidence
-          vectorString: vectorString
-          exploitability: exploitability
-          version: version
-          remediationLevel: remediationLevel
-      properties:
-        cvssV2:
-          $ref: '#/components/schemas/api.TemporalCVSSV2'
-    api.TemporalMetricV3:
-      description: api.TemporalMetricV3
-      example:
-        cvssV3:
-          temporalScore: 1.4658129805029452
-          reportConfidence: reportConfidence
-          vectorString: vectorString
-          version: version
-          remediationLevel: remediationLevel
-          exploitCodeMaturity: exploitCodeMaturity
-      properties:
-        cvssV3:
-          $ref: '#/components/schemas/api.TemporalCVSSV3'
     api.Update:
       description: api.Update
       example:
@@ -243580,1496 +241774,6 @@ components:
           description: Data is the data returned by the endpoint
           items:
             $ref: '#/components/schemas/api.CWE'
-          type: array
-          uniqueItems: false
-    render.ResponseWithMetadata-array_api_CveItems-paginate_Pagination:
-      description: render.ResponseWithMetadata-array_api_CveItems-paginate_Pagination
-      example:
-        data:
-        - vcConfigurations:
-            nodes:
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            CVE_data_version: CVE_data_version
-          vcVulnerableCPEs:
-          - vcVulnerableCPEs
-          - vcVulnerableCPEs
-          cve:
-            data_format: data_format
-            references:
-              reference_data:
-              - refsource: refsource
-                name: name
-                url: url
-                tags:
-                - tags
-                - tags
-              - refsource: refsource
-                name: name
-                url: url
-                tags:
-                - tags
-                - tags
-            data_version: data_version
-            data_type: data_type
-            description:
-              description_data:
-              - lang: lang
-                value: value
-              - lang: lang
-                value: value
-            problemtype:
-              problemtype_data:
-              - description:
-                - lang: lang
-                  value: value
-                - lang: lang
-                  value: value
-              - description:
-                - lang: lang
-                  value: value
-                - lang: lang
-                  value: value
-            CVE_data_meta:
-              ASSIGNER: ASSIGNER
-              ID: ID
-          lastModifiedDate: lastModifiedDate
-          configurations:
-            nodes:
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            CVE_data_version: CVE_data_version
-          impact:
-            metricV40:
-              modifiedSubConfidentialityImpact: modifiedSubConfidentialityImpact
-              modifiedPrivilegesRequired: modifiedPrivilegesRequired
-              modifiedVulnIntegrityImpact: modifiedVulnIntegrityImpact
-              subConfidentialityImpact: subConfidentialityImpact
-              baseScore: 4.145608029883936
-              privilegesRequired: privilegesRequired
-              Recovery: Recovery
-              integrityRequirement: integrityRequirement
-              userInteraction: userInteraction
-              availabilityRequirement: availabilityRequirement
-              subAvailabilityImpact: subAvailabilityImpact
-              providerUrgency: providerUrgency
-              attackComplexity: attackComplexity
-              attackVector: attackVector
-              modifiedVulnAvailabilityImpact: modifiedVulnAvailabilityImpact
-              exploitMaturity: exploitMaturity
-              Safety: Safety
-              vectorString: vectorString
-              valueDensity: valueDensity
-              modifiedSubIntegrityImpact: modifiedSubIntegrityImpact
-              modifiedSubAvailabilityImpact: modifiedSubAvailabilityImpact
-              vulnerabilityResponseEffort: vulnerabilityResponseEffort
-              modifiedAttackVector: modifiedAttackVector
-              modifiedVulnConfidentialityImpact: modifiedVulnConfidentialityImpact
-              subIntegrityImpact: subIntegrityImpact
-              confidentialityRequirement: confidentialityRequirement
-              version: version
-              modifiedUserInteraction: modifiedUserInteraction
-              Automatable: Automatable
-              modifiedAttackComplexity: modifiedAttackComplexity
-              baseSeverity: baseSeverity
-              vulnAvailabilityImpact: vulnAvailabilityImpact
-              vulnConfidentialityImpact: vulnConfidentialityImpact
-              attackRequirements: attackRequirements
-              vulnIntegrityImpact: vulnIntegrityImpact
-              modifiedAttackRequirements: modifiedAttackRequirements
-            ssvc:
-            - exploitation: exploitation
-              automatable: automatable
-              technicalImpact: technicalImpact
-              source: source
-            - exploitation: exploitation
-              automatable: automatable
-              technicalImpact: technicalImpact
-              source: source
-            baseMetricV2:
-              severity: severity
-              exploitabilityScore: 1.4658129805029452
-              obtainAllPrivilege: true
-              userInteractionRequired: true
-              obtainOtherPrivilege: true
-              cvssV2:
-                accessComplexity: accessComplexity
-                confidentialityImpact: confidentialityImpact
-                availabilityImpact: availabilityImpact
-                integrityImpact: integrityImpact
-                baseScore: 6.027456183070403
-                vectorString: vectorString
-                version: version
-                accessVector: accessVector
-                authentication: authentication
-              acInsufInfo: true
-              impactScore: 5.962133916683182
-              obtainUserPrivilege: true
-            baseMetricV3:
-              exploitabilityScore: 2.3021358869347655
-              cvssV3:
-                baseSeverity: baseSeverity
-                confidentialityImpact: confidentialityImpact
-                attackComplexity: attackComplexity
-                scope: scope
-                attackVector: attackVector
-                availabilityImpact: availabilityImpact
-                integrityImpact: integrityImpact
-                baseScore: 5.637376656633329
-                privilegesRequired: privilegesRequired
-                vectorString: vectorString
-                userInteraction: userInteraction
-                version: version
-              impactScore: 7.061401241503109
-          publishedDate: publishedDate
-        - vcConfigurations:
-            nodes:
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            CVE_data_version: CVE_data_version
-          vcVulnerableCPEs:
-          - vcVulnerableCPEs
-          - vcVulnerableCPEs
-          cve:
-            data_format: data_format
-            references:
-              reference_data:
-              - refsource: refsource
-                name: name
-                url: url
-                tags:
-                - tags
-                - tags
-              - refsource: refsource
-                name: name
-                url: url
-                tags:
-                - tags
-                - tags
-            data_version: data_version
-            data_type: data_type
-            description:
-              description_data:
-              - lang: lang
-                value: value
-              - lang: lang
-                value: value
-            problemtype:
-              problemtype_data:
-              - description:
-                - lang: lang
-                  value: value
-                - lang: lang
-                  value: value
-              - description:
-                - lang: lang
-                  value: value
-                - lang: lang
-                  value: value
-            CVE_data_meta:
-              ASSIGNER: ASSIGNER
-              ID: ID
-          lastModifiedDate: lastModifiedDate
-          configurations:
-            nodes:
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            CVE_data_version: CVE_data_version
-          impact:
-            metricV40:
-              modifiedSubConfidentialityImpact: modifiedSubConfidentialityImpact
-              modifiedPrivilegesRequired: modifiedPrivilegesRequired
-              modifiedVulnIntegrityImpact: modifiedVulnIntegrityImpact
-              subConfidentialityImpact: subConfidentialityImpact
-              baseScore: 4.145608029883936
-              privilegesRequired: privilegesRequired
-              Recovery: Recovery
-              integrityRequirement: integrityRequirement
-              userInteraction: userInteraction
-              availabilityRequirement: availabilityRequirement
-              subAvailabilityImpact: subAvailabilityImpact
-              providerUrgency: providerUrgency
-              attackComplexity: attackComplexity
-              attackVector: attackVector
-              modifiedVulnAvailabilityImpact: modifiedVulnAvailabilityImpact
-              exploitMaturity: exploitMaturity
-              Safety: Safety
-              vectorString: vectorString
-              valueDensity: valueDensity
-              modifiedSubIntegrityImpact: modifiedSubIntegrityImpact
-              modifiedSubAvailabilityImpact: modifiedSubAvailabilityImpact
-              vulnerabilityResponseEffort: vulnerabilityResponseEffort
-              modifiedAttackVector: modifiedAttackVector
-              modifiedVulnConfidentialityImpact: modifiedVulnConfidentialityImpact
-              subIntegrityImpact: subIntegrityImpact
-              confidentialityRequirement: confidentialityRequirement
-              version: version
-              modifiedUserInteraction: modifiedUserInteraction
-              Automatable: Automatable
-              modifiedAttackComplexity: modifiedAttackComplexity
-              baseSeverity: baseSeverity
-              vulnAvailabilityImpact: vulnAvailabilityImpact
-              vulnConfidentialityImpact: vulnConfidentialityImpact
-              attackRequirements: attackRequirements
-              vulnIntegrityImpact: vulnIntegrityImpact
-              modifiedAttackRequirements: modifiedAttackRequirements
-            ssvc:
-            - exploitation: exploitation
-              automatable: automatable
-              technicalImpact: technicalImpact
-              source: source
-            - exploitation: exploitation
-              automatable: automatable
-              technicalImpact: technicalImpact
-              source: source
-            baseMetricV2:
-              severity: severity
-              exploitabilityScore: 1.4658129805029452
-              obtainAllPrivilege: true
-              userInteractionRequired: true
-              obtainOtherPrivilege: true
-              cvssV2:
-                accessComplexity: accessComplexity
-                confidentialityImpact: confidentialityImpact
-                availabilityImpact: availabilityImpact
-                integrityImpact: integrityImpact
-                baseScore: 6.027456183070403
-                vectorString: vectorString
-                version: version
-                accessVector: accessVector
-                authentication: authentication
-              acInsufInfo: true
-              impactScore: 5.962133916683182
-              obtainUserPrivilege: true
-            baseMetricV3:
-              exploitabilityScore: 2.3021358869347655
-              cvssV3:
-                baseSeverity: baseSeverity
-                confidentialityImpact: confidentialityImpact
-                attackComplexity: attackComplexity
-                scope: scope
-                attackVector: attackVector
-                availabilityImpact: availabilityImpact
-                integrityImpact: integrityImpact
-                baseScore: 5.637376656633329
-                privilegesRequired: privilegesRequired
-                vectorString: vectorString
-                userInteraction: userInteraction
-                version: version
-              impactScore: 7.061401241503109
-          publishedDate: publishedDate
-        _meta:
-          cursor: cursor
-          next_cursor: next_cursor
-          total_documents: 7
-          show_pages: true
-          first_item: 6
-          last_item: 1
-          warnings:
-          - warnings
-          - warnings
-          index: index
-          truncated: true
-          sort: sort
-          total_pages: 9
-          matches:
-          - field: field
-            value: value
-          - field: field
-            value: value
-          opensearch_query: "{}"
-          pages:
-          - pages
-          - pages
-          limit: 5
-          show_query: true
-          page: 2
-          max_pages: 5
-          parameters:
-          - format: format
-            name: name
-            filtering: filtering
-          - format: format
-            name: name
-            filtering: filtering
-          order: order
-          timestamp: timestamp
-        _benchmark: 0.8008281904610115
-      properties:
-        _benchmark:
-          description: |-
-            Benchmark is the server-side processing time for the request in seconds.
-            Example: 0.122322 = approximately 122 milliseconds
-          type: number
-        _meta:
-          $ref: '#/components/schemas/paginate.Pagination'
-        data:
-          description: Data is the data returned by the endpoint
-          items:
-            $ref: '#/components/schemas/api.CveItems'
-          type: array
-          uniqueItems: false
-    render.ResponseWithMetadata-array_api_CveItemsExtended-paginate_Pagination:
-      description: render.ResponseWithMetadata-array_api_CveItemsExtended-paginate_Pagination
-      example:
-        data:
-        - vcVulnerableCPEs:
-          - vcVulnerableCPEs
-          - vcVulnerableCPEs
-          lastModifiedDate: lastModifiedDate
-          configurations:
-            nodes:
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            CVE_data_version: CVE_data_version
-          impact:
-            epss:
-              epss_score: 7.061401241503109
-              last_modified: last_modified
-              epss_percentile: 2.3021358869347655
-            metricV40:
-              modifiedSubConfidentialityImpact: modifiedSubConfidentialityImpact
-              modifiedPrivilegesRequired: modifiedPrivilegesRequired
-              modifiedVulnIntegrityImpact: modifiedVulnIntegrityImpact
-              subConfidentialityImpact: subConfidentialityImpact
-              baseScore: 4.145608029883936
-              privilegesRequired: privilegesRequired
-              Recovery: Recovery
-              integrityRequirement: integrityRequirement
-              userInteraction: userInteraction
-              availabilityRequirement: availabilityRequirement
-              subAvailabilityImpact: subAvailabilityImpact
-              providerUrgency: providerUrgency
-              attackComplexity: attackComplexity
-              attackVector: attackVector
-              modifiedVulnAvailabilityImpact: modifiedVulnAvailabilityImpact
-              exploitMaturity: exploitMaturity
-              Safety: Safety
-              vectorString: vectorString
-              valueDensity: valueDensity
-              modifiedSubIntegrityImpact: modifiedSubIntegrityImpact
-              modifiedSubAvailabilityImpact: modifiedSubAvailabilityImpact
-              vulnerabilityResponseEffort: vulnerabilityResponseEffort
-              modifiedAttackVector: modifiedAttackVector
-              modifiedVulnConfidentialityImpact: modifiedVulnConfidentialityImpact
-              subIntegrityImpact: subIntegrityImpact
-              confidentialityRequirement: confidentialityRequirement
-              version: version
-              modifiedUserInteraction: modifiedUserInteraction
-              Automatable: Automatable
-              modifiedAttackComplexity: modifiedAttackComplexity
-              baseSeverity: baseSeverity
-              vulnAvailabilityImpact: vulnAvailabilityImpact
-              vulnConfidentialityImpact: vulnConfidentialityImpact
-              attackRequirements: attackRequirements
-              vulnIntegrityImpact: vulnIntegrityImpact
-              modifiedAttackRequirements: modifiedAttackRequirements
-            temporalV3Corrected:
-              cvssV3:
-                temporalScore: 1.4658129805029452
-                reportConfidence: reportConfidence
-                vectorString: vectorString
-                version: version
-                remediationLevel: remediationLevel
-                exploitCodeMaturity: exploitCodeMaturity
-            threatMetricV40:
-              baseThreatSeverity: baseThreatSeverity
-              exploitMaturity: exploitMaturity
-              baseThreatScore: 5.962133916683182
-            correctedBaseMetricV3:
-              exploitabilityScore: 2.3021358869347655
-              cvssV3:
-                baseSeverity: baseSeverity
-                confidentialityImpact: confidentialityImpact
-                attackComplexity: attackComplexity
-                scope: scope
-                attackVector: attackVector
-                availabilityImpact: availabilityImpact
-                integrityImpact: integrityImpact
-                baseScore: 5.637376656633329
-                privilegesRequired: privilegesRequired
-                vectorString: vectorString
-                userInteraction: userInteraction
-                version: version
-              impactScore: 7.061401241503109
-            temporalMetricV3:
-              cvssV3:
-                temporalScore: 1.4658129805029452
-                reportConfidence: reportConfidence
-                vectorString: vectorString
-                version: version
-                remediationLevel: remediationLevel
-                exploitCodeMaturity: exploitCodeMaturity
-            ssvc:
-            - exploitation: exploitation
-              automatable: automatable
-              technicalImpact: technicalImpact
-              source: source
-            - exploitation: exploitation
-              automatable: automatable
-              technicalImpact: technicalImpact
-              source: source
-            temporalMetricV2:
-              cvssV2:
-                temporalScore: 6.027456183070403
-                reportConfidence: reportConfidence
-                vectorString: vectorString
-                exploitability: exploitability
-                version: version
-                remediationLevel: remediationLevel
-            baseMetricV2:
-              severity: severity
-              exploitabilityScore: 1.4658129805029452
-              obtainAllPrivilege: true
-              userInteractionRequired: true
-              obtainOtherPrivilege: true
-              cvssV2:
-                accessComplexity: accessComplexity
-                confidentialityImpact: confidentialityImpact
-                availabilityImpact: availabilityImpact
-                integrityImpact: integrityImpact
-                baseScore: 6.027456183070403
-                vectorString: vectorString
-                version: version
-                accessVector: accessVector
-                authentication: authentication
-              acInsufInfo: true
-              impactScore: 5.962133916683182
-              obtainUserPrivilege: true
-            baseMetricV3:
-              exploitabilityScore: 2.3021358869347655
-              cvssV3:
-                baseSeverity: baseSeverity
-                confidentialityImpact: confidentialityImpact
-                attackComplexity: attackComplexity
-                scope: scope
-                attackVector: attackVector
-                availabilityImpact: availabilityImpact
-                integrityImpact: integrityImpact
-                baseScore: 5.637376656633329
-                privilegesRequired: privilegesRequired
-                vectorString: vectorString
-                userInteraction: userInteraction
-                version: version
-              impactScore: 7.061401241503109
-          related_attack_patterns:
-          - capec_name: capec_name
-            capec_id: capec_id
-            capec_url: capec_url
-            lang: lang
-          - capec_name: capec_name
-            capec_id: capec_id
-            capec_url: capec_url
-            lang: lang
-          date_added: date_added
-          vcConfigurations:
-            nodes:
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            CVE_data_version: CVE_data_version
-          cve:
-            data_format: data_format
-            categorization:
-              tags:
-              - tags
-              - tags
-            references:
-              reference_data:
-              - date_added: date_added
-                refsource: refsource
-                name: name
-                external_id: external_id
-                previous_url: previous_url
-                lang: lang
-                url: url
-                status: status
-                tags:
-                - tags
-                - tags
-              - date_added: date_added
-                refsource: refsource
-                name: name
-                external_id: external_id
-                previous_url: previous_url
-                lang: lang
-                url: url
-                status: status
-                tags:
-                - tags
-                - tags
-            data_version: data_version
-            data_type: data_type
-            description:
-              description_data:
-              - lang: lang
-                value: value
-              - lang: lang
-                value: value
-            problemtype:
-              problemtype_data:
-              - description:
-                - name: name
-                  lang: lang
-                  value: value
-                  url: url
-                - name: name
-                  lang: lang
-                  value: value
-                  url: url
-              - description:
-                - name: name
-                  lang: lang
-                  value: value
-                  url: url
-                - name: name
-                  lang: lang
-                  value: value
-                  url: url
-            CVE_data_meta:
-              STATUS: STATUS
-              ASSIGNER: ASSIGNER
-              ALIAS: ALIAS
-              ID: ID
-          documentGenerationDate: documentGenerationDate
-          mitre_attack_techniques:
-          - domain: domain
-            name: name
-            subtechnique: true
-            tactics:
-            - tactics
-            - tactics
-            id: id
-            mitigations:
-            - mitigation_url: mitigation_url
-              description: description
-              id: id
-            - mitigation_url: mitigation_url
-              description: description
-              id: id
-            d3fendmapping:
-            - d3fendtechniques:
-              - id: id
-                url: url
-              - id: id
-                url: url
-              id: id
-            - d3fendtechniques:
-              - id: id
-                url: url
-              - id: id
-                url: url
-              id: id
-            url: url
-            detections:
-            - datacomponent: datacomponent
-              datasource: datasource
-              detects: detects
-              id: id
-            - datacomponent: datacomponent
-              datasource: datasource
-              detects: detects
-              id: id
-          - domain: domain
-            name: name
-            subtechnique: true
-            tactics:
-            - tactics
-            - tactics
-            id: id
-            mitigations:
-            - mitigation_url: mitigation_url
-              description: description
-              id: id
-            - mitigation_url: mitigation_url
-              description: description
-              id: id
-            d3fendmapping:
-            - d3fendtechniques:
-              - id: id
-                url: url
-              - id: id
-                url: url
-              id: id
-            - d3fendtechniques:
-              - id: id
-                url: url
-              - id: id
-                url: url
-              id: id
-            url: url
-            detections:
-            - datacomponent: datacomponent
-              datasource: datasource
-              detects: detects
-              id: id
-            - datacomponent: datacomponent
-              datasource: datasource
-              detects: detects
-              id: id
-          publishedDate: publishedDate
-          _timestamp: _timestamp
-          vulnerable_cpes:
-          - vulnerable_cpes
-          - vulnerable_cpes
-        - vcVulnerableCPEs:
-          - vcVulnerableCPEs
-          - vcVulnerableCPEs
-          lastModifiedDate: lastModifiedDate
-          configurations:
-            nodes:
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            CVE_data_version: CVE_data_version
-          impact:
-            epss:
-              epss_score: 7.061401241503109
-              last_modified: last_modified
-              epss_percentile: 2.3021358869347655
-            metricV40:
-              modifiedSubConfidentialityImpact: modifiedSubConfidentialityImpact
-              modifiedPrivilegesRequired: modifiedPrivilegesRequired
-              modifiedVulnIntegrityImpact: modifiedVulnIntegrityImpact
-              subConfidentialityImpact: subConfidentialityImpact
-              baseScore: 4.145608029883936
-              privilegesRequired: privilegesRequired
-              Recovery: Recovery
-              integrityRequirement: integrityRequirement
-              userInteraction: userInteraction
-              availabilityRequirement: availabilityRequirement
-              subAvailabilityImpact: subAvailabilityImpact
-              providerUrgency: providerUrgency
-              attackComplexity: attackComplexity
-              attackVector: attackVector
-              modifiedVulnAvailabilityImpact: modifiedVulnAvailabilityImpact
-              exploitMaturity: exploitMaturity
-              Safety: Safety
-              vectorString: vectorString
-              valueDensity: valueDensity
-              modifiedSubIntegrityImpact: modifiedSubIntegrityImpact
-              modifiedSubAvailabilityImpact: modifiedSubAvailabilityImpact
-              vulnerabilityResponseEffort: vulnerabilityResponseEffort
-              modifiedAttackVector: modifiedAttackVector
-              modifiedVulnConfidentialityImpact: modifiedVulnConfidentialityImpact
-              subIntegrityImpact: subIntegrityImpact
-              confidentialityRequirement: confidentialityRequirement
-              version: version
-              modifiedUserInteraction: modifiedUserInteraction
-              Automatable: Automatable
-              modifiedAttackComplexity: modifiedAttackComplexity
-              baseSeverity: baseSeverity
-              vulnAvailabilityImpact: vulnAvailabilityImpact
-              vulnConfidentialityImpact: vulnConfidentialityImpact
-              attackRequirements: attackRequirements
-              vulnIntegrityImpact: vulnIntegrityImpact
-              modifiedAttackRequirements: modifiedAttackRequirements
-            temporalV3Corrected:
-              cvssV3:
-                temporalScore: 1.4658129805029452
-                reportConfidence: reportConfidence
-                vectorString: vectorString
-                version: version
-                remediationLevel: remediationLevel
-                exploitCodeMaturity: exploitCodeMaturity
-            threatMetricV40:
-              baseThreatSeverity: baseThreatSeverity
-              exploitMaturity: exploitMaturity
-              baseThreatScore: 5.962133916683182
-            correctedBaseMetricV3:
-              exploitabilityScore: 2.3021358869347655
-              cvssV3:
-                baseSeverity: baseSeverity
-                confidentialityImpact: confidentialityImpact
-                attackComplexity: attackComplexity
-                scope: scope
-                attackVector: attackVector
-                availabilityImpact: availabilityImpact
-                integrityImpact: integrityImpact
-                baseScore: 5.637376656633329
-                privilegesRequired: privilegesRequired
-                vectorString: vectorString
-                userInteraction: userInteraction
-                version: version
-              impactScore: 7.061401241503109
-            temporalMetricV3:
-              cvssV3:
-                temporalScore: 1.4658129805029452
-                reportConfidence: reportConfidence
-                vectorString: vectorString
-                version: version
-                remediationLevel: remediationLevel
-                exploitCodeMaturity: exploitCodeMaturity
-            ssvc:
-            - exploitation: exploitation
-              automatable: automatable
-              technicalImpact: technicalImpact
-              source: source
-            - exploitation: exploitation
-              automatable: automatable
-              technicalImpact: technicalImpact
-              source: source
-            temporalMetricV2:
-              cvssV2:
-                temporalScore: 6.027456183070403
-                reportConfidence: reportConfidence
-                vectorString: vectorString
-                exploitability: exploitability
-                version: version
-                remediationLevel: remediationLevel
-            baseMetricV2:
-              severity: severity
-              exploitabilityScore: 1.4658129805029452
-              obtainAllPrivilege: true
-              userInteractionRequired: true
-              obtainOtherPrivilege: true
-              cvssV2:
-                accessComplexity: accessComplexity
-                confidentialityImpact: confidentialityImpact
-                availabilityImpact: availabilityImpact
-                integrityImpact: integrityImpact
-                baseScore: 6.027456183070403
-                vectorString: vectorString
-                version: version
-                accessVector: accessVector
-                authentication: authentication
-              acInsufInfo: true
-              impactScore: 5.962133916683182
-              obtainUserPrivilege: true
-            baseMetricV3:
-              exploitabilityScore: 2.3021358869347655
-              cvssV3:
-                baseSeverity: baseSeverity
-                confidentialityImpact: confidentialityImpact
-                attackComplexity: attackComplexity
-                scope: scope
-                attackVector: attackVector
-                availabilityImpact: availabilityImpact
-                integrityImpact: integrityImpact
-                baseScore: 5.637376656633329
-                privilegesRequired: privilegesRequired
-                vectorString: vectorString
-                userInteraction: userInteraction
-                version: version
-              impactScore: 7.061401241503109
-          related_attack_patterns:
-          - capec_name: capec_name
-            capec_id: capec_id
-            capec_url: capec_url
-            lang: lang
-          - capec_name: capec_name
-            capec_id: capec_id
-            capec_url: capec_url
-            lang: lang
-          date_added: date_added
-          vcConfigurations:
-            nodes:
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            - cpe_match:
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              - vulnerable: true
-                cpe23Uri: cpe23Uri
-                versionStartExcluding: versionStartExcluding
-                cpe22Uri: cpe22Uri
-                versionEndExcluding: versionEndExcluding
-                cpe_name:
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                - cpe23Uri: cpe23Uri
-                  cpe22Uri: cpe22Uri
-                  lastModifiedDate: lastModifiedDate
-                versionEndIncluding: versionEndIncluding
-                versionStartIncluding: versionStartIncluding
-              children:
-              - null
-              - null
-              operator: operator
-            CVE_data_version: CVE_data_version
-          cve:
-            data_format: data_format
-            categorization:
-              tags:
-              - tags
-              - tags
-            references:
-              reference_data:
-              - date_added: date_added
-                refsource: refsource
-                name: name
-                external_id: external_id
-                previous_url: previous_url
-                lang: lang
-                url: url
-                status: status
-                tags:
-                - tags
-                - tags
-              - date_added: date_added
-                refsource: refsource
-                name: name
-                external_id: external_id
-                previous_url: previous_url
-                lang: lang
-                url: url
-                status: status
-                tags:
-                - tags
-                - tags
-            data_version: data_version
-            data_type: data_type
-            description:
-              description_data:
-              - lang: lang
-                value: value
-              - lang: lang
-                value: value
-            problemtype:
-              problemtype_data:
-              - description:
-                - name: name
-                  lang: lang
-                  value: value
-                  url: url
-                - name: name
-                  lang: lang
-                  value: value
-                  url: url
-              - description:
-                - name: name
-                  lang: lang
-                  value: value
-                  url: url
-                - name: name
-                  lang: lang
-                  value: value
-                  url: url
-            CVE_data_meta:
-              STATUS: STATUS
-              ASSIGNER: ASSIGNER
-              ALIAS: ALIAS
-              ID: ID
-          documentGenerationDate: documentGenerationDate
-          mitre_attack_techniques:
-          - domain: domain
-            name: name
-            subtechnique: true
-            tactics:
-            - tactics
-            - tactics
-            id: id
-            mitigations:
-            - mitigation_url: mitigation_url
-              description: description
-              id: id
-            - mitigation_url: mitigation_url
-              description: description
-              id: id
-            d3fendmapping:
-            - d3fendtechniques:
-              - id: id
-                url: url
-              - id: id
-                url: url
-              id: id
-            - d3fendtechniques:
-              - id: id
-                url: url
-              - id: id
-                url: url
-              id: id
-            url: url
-            detections:
-            - datacomponent: datacomponent
-              datasource: datasource
-              detects: detects
-              id: id
-            - datacomponent: datacomponent
-              datasource: datasource
-              detects: detects
-              id: id
-          - domain: domain
-            name: name
-            subtechnique: true
-            tactics:
-            - tactics
-            - tactics
-            id: id
-            mitigations:
-            - mitigation_url: mitigation_url
-              description: description
-              id: id
-            - mitigation_url: mitigation_url
-              description: description
-              id: id
-            d3fendmapping:
-            - d3fendtechniques:
-              - id: id
-                url: url
-              - id: id
-                url: url
-              id: id
-            - d3fendtechniques:
-              - id: id
-                url: url
-              - id: id
-                url: url
-              id: id
-            url: url
-            detections:
-            - datacomponent: datacomponent
-              datasource: datasource
-              detects: detects
-              id: id
-            - datacomponent: datacomponent
-              datasource: datasource
-              detects: detects
-              id: id
-          publishedDate: publishedDate
-          _timestamp: _timestamp
-          vulnerable_cpes:
-          - vulnerable_cpes
-          - vulnerable_cpes
-        _meta:
-          cursor: cursor
-          next_cursor: next_cursor
-          total_documents: 7
-          show_pages: true
-          first_item: 6
-          last_item: 1
-          warnings:
-          - warnings
-          - warnings
-          index: index
-          truncated: true
-          sort: sort
-          total_pages: 9
-          matches:
-          - field: field
-            value: value
-          - field: field
-            value: value
-          opensearch_query: "{}"
-          pages:
-          - pages
-          - pages
-          limit: 5
-          show_query: true
-          page: 2
-          max_pages: 5
-          parameters:
-          - format: format
-            name: name
-            filtering: filtering
-          - format: format
-            name: name
-            filtering: filtering
-          order: order
-          timestamp: timestamp
-        _benchmark: 0.8008281904610115
-      properties:
-        _benchmark:
-          description: |-
-            Benchmark is the server-side processing time for the request in seconds.
-            Example: 0.122322 = approximately 122 milliseconds
-          type: number
-        _meta:
-          $ref: '#/components/schemas/paginate.Pagination'
-        data:
-          description: Data is the data returned by the endpoint
-          items:
-            $ref: '#/components/schemas/api.CveItemsExtended'
           type: array
           uniqueItems: false
     render.ResponseWithMetadata-array_api_EPSSData-paginate_Pagination:

@@ -90,7 +90,7 @@ type Configuration struct {
 func NewConfiguration() *Configuration {
 	cfg := &Configuration{
 		DefaultHeader:    make(map[string]string),
-		UserAgent:        "OpenAPI-Generator/2.1.33/go",
+		UserAgent:        "OpenAPI-Generator/2.1.34/go",
 		Debug:            false,
 		Servers:          ServerConfigurations{
 			{
@@ -304,6 +304,12 @@ func NewConfiguration() *Configuration {
 				},
 			},
 			"IndicesAPIService.IndexAmazonGet": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"IndicesAPIService.IndexAmazonPurlsGet": {
 				{
 					URL: "https://api.vulncheck.com",
 					Description: "No description provided",
@@ -2139,12 +2145,6 @@ func NewConfiguration() *Configuration {
 					Description: "No description provided",
 				},
 			},
-			"IndicesAPIService.IndexNistNvdGet": {
-				{
-					URL: "https://api.vulncheck.com",
-					Description: "No description provided",
-				},
-			},
 			"IndicesAPIService.IndexNodeSecurityGet": {
 				{
 					URL: "https://api.vulncheck.com",
@@ -2314,6 +2314,12 @@ func NewConfiguration() *Configuration {
 				},
 			},
 			"IndicesAPIService.IndexOracleGet": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"IndicesAPIService.IndexOraclePurlsGet": {
 				{
 					URL: "https://api.vulncheck.com",
 					Description: "No description provided",
@@ -3106,12 +3112,6 @@ func NewConfiguration() *Configuration {
 				},
 			},
 			"IndicesAPIService.IndexVulncheckNvd2Get": {
-				{
-					URL: "https://api.vulncheck.com",
-					Description: "No description provided",
-				},
-			},
-			"IndicesAPIService.IndexVulncheckNvdGet": {
 				{
 					URL: "https://api.vulncheck.com",
 					Description: "No description provided",

@@ -6953,6 +6953,391 @@ func (a *IndicesAPIService) IndexAmazonGetExecute(r ApiIndexAmazonGetRequest) (*
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiIndexAmazonPurlsGetRequest struct {
+	ctx context.Context
+	ApiService *IndicesAPIService
+	page *int32
+	limit *int32
+	cursor *string
+	startCursor *string
+	order *string
+	sort *string
+	cve *string
+	alias *string
+	iava *string
+	jvndb *string
+	ilvn *string
+	threatActor *string
+	mitreId *string
+	mispId *string
+	ransomware *string
+	botnet *string
+	published *string
+	date *string
+	updatedAtStartDate *string
+	updatedAtEndDate *string
+	lastModStartDate *string
+	lastModEndDate *string
+	pubStartDate *string
+	pubEndDate *string
+}
+
+// set the page number of the response
+func (r ApiIndexAmazonPurlsGetRequest) Page(page int32) ApiIndexAmazonPurlsGetRequest {
+	r.page = &page
+	return r
+}
+
+// limit the number of findings in the response
+func (r ApiIndexAmazonPurlsGetRequest) Limit(limit int32) ApiIndexAmazonPurlsGetRequest {
+	r.limit = &limit
+	return r
+}
+
+// continue server-side paging using a cursor id
+func (r ApiIndexAmazonPurlsGetRequest) Cursor(cursor string) ApiIndexAmazonPurlsGetRequest {
+	r.cursor = &cursor
+	return r
+}
+
+// request server-side paging
+func (r ApiIndexAmazonPurlsGetRequest) StartCursor(startCursor string) ApiIndexAmazonPurlsGetRequest {
+	r.startCursor = &startCursor
+	return r
+}
+
+// direction of the sort
+func (r ApiIndexAmazonPurlsGetRequest) Order(order string) ApiIndexAmazonPurlsGetRequest {
+	r.order = &order
+	return r
+}
+
+// field by which to sort the results
+func (r ApiIndexAmazonPurlsGetRequest) Sort(sort string) ApiIndexAmazonPurlsGetRequest {
+	r.sort = &sort
+	return r
+}
+
+// Specify a CVE ID to search with.
+func (r ApiIndexAmazonPurlsGetRequest) Cve(cve string) ApiIndexAmazonPurlsGetRequest {
+	r.cve = &cve
+	return r
+}
+
+// Specify a vulnerability alias to search with.
+func (r ApiIndexAmazonPurlsGetRequest) Alias(alias string) ApiIndexAmazonPurlsGetRequest {
+	r.alias = &alias
+	return r
+}
+
+// Specify an IAVA ID to search with.
+func (r ApiIndexAmazonPurlsGetRequest) Iava(iava string) ApiIndexAmazonPurlsGetRequest {
+	r.iava = &iava
+	return r
+}
+
+// Specify a JVNDB ID to search with.
+func (r ApiIndexAmazonPurlsGetRequest) Jvndb(jvndb string) ApiIndexAmazonPurlsGetRequest {
+	r.jvndb = &jvndb
+	return r
+}
+
+// Specify an ILVN ID to search with.
+func (r ApiIndexAmazonPurlsGetRequest) Ilvn(ilvn string) ApiIndexAmazonPurlsGetRequest {
+	r.ilvn = &ilvn
+	return r
+}
+
+// Specify a threat actor name to search with.
+func (r ApiIndexAmazonPurlsGetRequest) ThreatActor(threatActor string) ApiIndexAmazonPurlsGetRequest {
+	r.threatActor = &threatActor
+	return r
+}
+
+// Specify a MITRE ID to search with.
+func (r ApiIndexAmazonPurlsGetRequest) MitreId(mitreId string) ApiIndexAmazonPurlsGetRequest {
+	r.mitreId = &mitreId
+	return r
+}
+
+// Specify a MISP ID to search with.
+func (r ApiIndexAmazonPurlsGetRequest) MispId(mispId string) ApiIndexAmazonPurlsGetRequest {
+	r.mispId = &mispId
+	return r
+}
+
+// Specify a ransomeware family name to search with.
+func (r ApiIndexAmazonPurlsGetRequest) Ransomware(ransomware string) ApiIndexAmazonPurlsGetRequest {
+	r.ransomware = &ransomware
+	return r
+}
+
+// Specify a botnet name to search with.
+func (r ApiIndexAmazonPurlsGetRequest) Botnet(botnet string) ApiIndexAmazonPurlsGetRequest {
+	r.botnet = &botnet
+	return r
+}
+
+// Specify a published date
+func (r ApiIndexAmazonPurlsGetRequest) Published(published string) ApiIndexAmazonPurlsGetRequest {
+	r.published = &published
+	return r
+}
+
+// Specify an exact published date to filter with.
+func (r ApiIndexAmazonPurlsGetRequest) Date(date string) ApiIndexAmazonPurlsGetRequest {
+	r.date = &date
+	return r
+}
+
+// Specify a starting &#39;updated-at&#39; date to filter with.
+func (r ApiIndexAmazonPurlsGetRequest) UpdatedAtStartDate(updatedAtStartDate string) ApiIndexAmazonPurlsGetRequest {
+	r.updatedAtStartDate = &updatedAtStartDate
+	return r
+}
+
+// Specify an ending &#39;updated-at&#39; date to filter with.
+func (r ApiIndexAmazonPurlsGetRequest) UpdatedAtEndDate(updatedAtEndDate string) ApiIndexAmazonPurlsGetRequest {
+	r.updatedAtEndDate = &updatedAtEndDate
+	return r
+}
+
+// Specify a starting last modified date to filter with.
+func (r ApiIndexAmazonPurlsGetRequest) LastModStartDate(lastModStartDate string) ApiIndexAmazonPurlsGetRequest {
+	r.lastModStartDate = &lastModStartDate
+	return r
+}
+
+// Specify an ending last modified date to filter with.
+func (r ApiIndexAmazonPurlsGetRequest) LastModEndDate(lastModEndDate string) ApiIndexAmazonPurlsGetRequest {
+	r.lastModEndDate = &lastModEndDate
+	return r
+}
+
+// Specify a starting published date to filter with.
+func (r ApiIndexAmazonPurlsGetRequest) PubStartDate(pubStartDate string) ApiIndexAmazonPurlsGetRequest {
+	r.pubStartDate = &pubStartDate
+	return r
+}
+
+// Specify an ending published date to filter with.
+func (r ApiIndexAmazonPurlsGetRequest) PubEndDate(pubEndDate string) ApiIndexAmazonPurlsGetRequest {
+	r.pubEndDate = &pubEndDate
+	return r
+}
+
+func (r ApiIndexAmazonPurlsGetRequest) Execute() (*RenderResponseWithMetadataArrayPurlsPurlResponsePaginatePagination, *http.Response, error) {
+	return r.ApiService.IndexAmazonPurlsGetExecute(r)
+}
+
+/*
+IndexAmazonPurlsGet Return vulnerability data stored in index \"amazon-purls\"
+
+### Overview
+This endpoint allows you to retrieve a paginated list of all documents from the amazon-purls index. \
+By default, a maximum of 100 documents are shown per page.
+
+**Index Description:** Amazon Linux Purls
+
+### Paging Over Large Data (cursor)
+In order to allow users to iterate over large index datasets, this endpoint provides a server-side
+"cursor" mechanism. To use the cursor, first call `GET /index/amazon-purls?start_cursor`, the response will
+have a `next_cursor` id that clients will need to pass as a query parameter to the next request like
+`GET /index/amazon-purls?cursor=<next_cursor_id>`
+
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiIndexAmazonPurlsGetRequest
+*/
+func (a *IndicesAPIService) IndexAmazonPurlsGet(ctx context.Context) ApiIndexAmazonPurlsGetRequest {
+	return ApiIndexAmazonPurlsGetRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return RenderResponseWithMetadataArrayPurlsPurlResponsePaginatePagination
+func (a *IndicesAPIService) IndexAmazonPurlsGetExecute(r ApiIndexAmazonPurlsGetRequest) (*RenderResponseWithMetadataArrayPurlsPurlResponsePaginatePagination, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *RenderResponseWithMetadataArrayPurlsPurlResponsePaginatePagination
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "IndicesAPIService.IndexAmazonPurlsGet")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v3/index/amazon-purls"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	if r.page != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
+	}
+	if r.limit != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
+	}
+	if r.cursor != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "cursor", r.cursor, "form", "")
+	}
+	if r.startCursor != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "start_cursor", r.startCursor, "form", "")
+	}
+	if r.order != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "order", r.order, "form", "")
+	}
+	if r.sort != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "sort", r.sort, "form", "")
+	}
+	if r.cve != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "cve", r.cve, "form", "")
+	}
+	if r.alias != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "alias", r.alias, "form", "")
+	}
+	if r.iava != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "iava", r.iava, "form", "")
+	}
+	if r.jvndb != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "jvndb", r.jvndb, "form", "")
+	}
+	if r.ilvn != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "ilvn", r.ilvn, "form", "")
+	}
+	if r.threatActor != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "threat_actor", r.threatActor, "form", "")
+	}
+	if r.mitreId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "mitre_id", r.mitreId, "form", "")
+	}
+	if r.mispId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "misp_id", r.mispId, "form", "")
+	}
+	if r.ransomware != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "ransomware", r.ransomware, "form", "")
+	}
+	if r.botnet != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "botnet", r.botnet, "form", "")
+	}
+	if r.published != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "published", r.published, "form", "")
+	}
+	if r.date != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "date", r.date, "form", "")
+	}
+	if r.updatedAtStartDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "updatedAtStartDate", r.updatedAtStartDate, "form", "")
+	}
+	if r.updatedAtEndDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "updatedAtEndDate", r.updatedAtEndDate, "form", "")
+	}
+	if r.lastModStartDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "lastModStartDate", r.lastModStartDate, "form", "")
+	}
+	if r.lastModEndDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "lastModEndDate", r.lastModEndDate, "form", "")
+	}
+	if r.pubStartDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pubStartDate", r.pubStartDate, "form", "")
+	}
+	if r.pubEndDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pubEndDate", r.pubEndDate, "form", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["Bearer"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiIndexAmdGetRequest struct {
 	ctx context.Context
 	ApiService *IndicesAPIService
@@ -124638,391 +125023,6 @@ func (a *IndicesAPIService) IndexNistNvd2SourcesGetExecute(r ApiIndexNistNvd2Sou
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type ApiIndexNistNvdGetRequest struct {
-	ctx context.Context
-	ApiService *IndicesAPIService
-	page *int32
-	limit *int32
-	cursor *string
-	startCursor *string
-	order *string
-	sort *string
-	cve *string
-	alias *string
-	iava *string
-	jvndb *string
-	ilvn *string
-	threatActor *string
-	mitreId *string
-	mispId *string
-	ransomware *string
-	botnet *string
-	published *string
-	date *string
-	updatedAtStartDate *string
-	updatedAtEndDate *string
-	lastModStartDate *string
-	lastModEndDate *string
-	pubStartDate *string
-	pubEndDate *string
-}
-
-// set the page number of the response
-func (r ApiIndexNistNvdGetRequest) Page(page int32) ApiIndexNistNvdGetRequest {
-	r.page = &page
-	return r
-}
-
-// limit the number of findings in the response
-func (r ApiIndexNistNvdGetRequest) Limit(limit int32) ApiIndexNistNvdGetRequest {
-	r.limit = &limit
-	return r
-}
-
-// continue server-side paging using a cursor id
-func (r ApiIndexNistNvdGetRequest) Cursor(cursor string) ApiIndexNistNvdGetRequest {
-	r.cursor = &cursor
-	return r
-}
-
-// request server-side paging
-func (r ApiIndexNistNvdGetRequest) StartCursor(startCursor string) ApiIndexNistNvdGetRequest {
-	r.startCursor = &startCursor
-	return r
-}
-
-// direction of the sort
-func (r ApiIndexNistNvdGetRequest) Order(order string) ApiIndexNistNvdGetRequest {
-	r.order = &order
-	return r
-}
-
-// field by which to sort the results
-func (r ApiIndexNistNvdGetRequest) Sort(sort string) ApiIndexNistNvdGetRequest {
-	r.sort = &sort
-	return r
-}
-
-// Specify a CVE ID to search with.
-func (r ApiIndexNistNvdGetRequest) Cve(cve string) ApiIndexNistNvdGetRequest {
-	r.cve = &cve
-	return r
-}
-
-// Specify a vulnerability alias to search with.
-func (r ApiIndexNistNvdGetRequest) Alias(alias string) ApiIndexNistNvdGetRequest {
-	r.alias = &alias
-	return r
-}
-
-// Specify an IAVA ID to search with.
-func (r ApiIndexNistNvdGetRequest) Iava(iava string) ApiIndexNistNvdGetRequest {
-	r.iava = &iava
-	return r
-}
-
-// Specify a JVNDB ID to search with.
-func (r ApiIndexNistNvdGetRequest) Jvndb(jvndb string) ApiIndexNistNvdGetRequest {
-	r.jvndb = &jvndb
-	return r
-}
-
-// Specify an ILVN ID to search with.
-func (r ApiIndexNistNvdGetRequest) Ilvn(ilvn string) ApiIndexNistNvdGetRequest {
-	r.ilvn = &ilvn
-	return r
-}
-
-// Specify a threat actor name to search with.
-func (r ApiIndexNistNvdGetRequest) ThreatActor(threatActor string) ApiIndexNistNvdGetRequest {
-	r.threatActor = &threatActor
-	return r
-}
-
-// Specify a MITRE ID to search with.
-func (r ApiIndexNistNvdGetRequest) MitreId(mitreId string) ApiIndexNistNvdGetRequest {
-	r.mitreId = &mitreId
-	return r
-}
-
-// Specify a MISP ID to search with.
-func (r ApiIndexNistNvdGetRequest) MispId(mispId string) ApiIndexNistNvdGetRequest {
-	r.mispId = &mispId
-	return r
-}
-
-// Specify a ransomeware family name to search with.
-func (r ApiIndexNistNvdGetRequest) Ransomware(ransomware string) ApiIndexNistNvdGetRequest {
-	r.ransomware = &ransomware
-	return r
-}
-
-// Specify a botnet name to search with.
-func (r ApiIndexNistNvdGetRequest) Botnet(botnet string) ApiIndexNistNvdGetRequest {
-	r.botnet = &botnet
-	return r
-}
-
-// Specify a published date
-func (r ApiIndexNistNvdGetRequest) Published(published string) ApiIndexNistNvdGetRequest {
-	r.published = &published
-	return r
-}
-
-// Specify an exact published date to filter with.
-func (r ApiIndexNistNvdGetRequest) Date(date string) ApiIndexNistNvdGetRequest {
-	r.date = &date
-	return r
-}
-
-// Specify a starting &#39;updated-at&#39; date to filter with.
-func (r ApiIndexNistNvdGetRequest) UpdatedAtStartDate(updatedAtStartDate string) ApiIndexNistNvdGetRequest {
-	r.updatedAtStartDate = &updatedAtStartDate
-	return r
-}
-
-// Specify an ending &#39;updated-at&#39; date to filter with.
-func (r ApiIndexNistNvdGetRequest) UpdatedAtEndDate(updatedAtEndDate string) ApiIndexNistNvdGetRequest {
-	r.updatedAtEndDate = &updatedAtEndDate
-	return r
-}
-
-// Specify a starting last modified date to filter with.
-func (r ApiIndexNistNvdGetRequest) LastModStartDate(lastModStartDate string) ApiIndexNistNvdGetRequest {
-	r.lastModStartDate = &lastModStartDate
-	return r
-}
-
-// Specify an ending last modified date to filter with.
-func (r ApiIndexNistNvdGetRequest) LastModEndDate(lastModEndDate string) ApiIndexNistNvdGetRequest {
-	r.lastModEndDate = &lastModEndDate
-	return r
-}
-
-// Specify a starting published date to filter with.
-func (r ApiIndexNistNvdGetRequest) PubStartDate(pubStartDate string) ApiIndexNistNvdGetRequest {
-	r.pubStartDate = &pubStartDate
-	return r
-}
-
-// Specify an ending published date to filter with.
-func (r ApiIndexNistNvdGetRequest) PubEndDate(pubEndDate string) ApiIndexNistNvdGetRequest {
-	r.pubEndDate = &pubEndDate
-	return r
-}
-
-func (r ApiIndexNistNvdGetRequest) Execute() (*RenderResponseWithMetadataArrayApiCveItemsPaginatePagination, *http.Response, error) {
-	return r.ApiService.IndexNistNvdGetExecute(r)
-}
-
-/*
-IndexNistNvdGet Return vulnerability data stored in index \"nist-nvd\"
-
-### Overview
-This endpoint allows you to retrieve a paginated list of all documents from the nist-nvd index. \
-By default, a maximum of 100 documents are shown per page.
-
-**Index Description:** NIST NVD 1.0 CVE data built from NIST NVD 2.0 CVE Data
-
-### Paging Over Large Data (cursor)
-In order to allow users to iterate over large index datasets, this endpoint provides a server-side
-"cursor" mechanism. To use the cursor, first call `GET /index/nist-nvd?start_cursor`, the response will
-have a `next_cursor` id that clients will need to pass as a query parameter to the next request like
-`GET /index/nist-nvd?cursor=<next_cursor_id>`
-
-
- @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @return ApiIndexNistNvdGetRequest
-*/
-func (a *IndicesAPIService) IndexNistNvdGet(ctx context.Context) ApiIndexNistNvdGetRequest {
-	return ApiIndexNistNvdGetRequest{
-		ApiService: a,
-		ctx: ctx,
-	}
-}
-
-// Execute executes the request
-//  @return RenderResponseWithMetadataArrayApiCveItemsPaginatePagination
-func (a *IndicesAPIService) IndexNistNvdGetExecute(r ApiIndexNistNvdGetRequest) (*RenderResponseWithMetadataArrayApiCveItemsPaginatePagination, *http.Response, error) {
-	var (
-		localVarHTTPMethod   = http.MethodGet
-		localVarPostBody     interface{}
-		formFiles            []formFile
-		localVarReturnValue  *RenderResponseWithMetadataArrayApiCveItemsPaginatePagination
-	)
-
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "IndicesAPIService.IndexNistNvdGet")
-	if err != nil {
-		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
-	}
-
-	localVarPath := localBasePath + "/v3/index/nist-nvd"
-
-	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := url.Values{}
-	localVarFormParams := url.Values{}
-
-	if r.page != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
-	}
-	if r.limit != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
-	}
-	if r.cursor != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "cursor", r.cursor, "form", "")
-	}
-	if r.startCursor != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "start_cursor", r.startCursor, "form", "")
-	}
-	if r.order != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "order", r.order, "form", "")
-	}
-	if r.sort != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "sort", r.sort, "form", "")
-	}
-	if r.cve != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "cve", r.cve, "form", "")
-	}
-	if r.alias != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "alias", r.alias, "form", "")
-	}
-	if r.iava != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "iava", r.iava, "form", "")
-	}
-	if r.jvndb != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "jvndb", r.jvndb, "form", "")
-	}
-	if r.ilvn != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "ilvn", r.ilvn, "form", "")
-	}
-	if r.threatActor != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "threat_actor", r.threatActor, "form", "")
-	}
-	if r.mitreId != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "mitre_id", r.mitreId, "form", "")
-	}
-	if r.mispId != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "misp_id", r.mispId, "form", "")
-	}
-	if r.ransomware != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "ransomware", r.ransomware, "form", "")
-	}
-	if r.botnet != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "botnet", r.botnet, "form", "")
-	}
-	if r.published != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "published", r.published, "form", "")
-	}
-	if r.date != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "date", r.date, "form", "")
-	}
-	if r.updatedAtStartDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "updatedAtStartDate", r.updatedAtStartDate, "form", "")
-	}
-	if r.updatedAtEndDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "updatedAtEndDate", r.updatedAtEndDate, "form", "")
-	}
-	if r.lastModStartDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "lastModStartDate", r.lastModStartDate, "form", "")
-	}
-	if r.lastModEndDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "lastModEndDate", r.lastModEndDate, "form", "")
-	}
-	if r.pubStartDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "pubStartDate", r.pubStartDate, "form", "")
-	}
-	if r.pubEndDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "pubEndDate", r.pubEndDate, "form", "")
-	}
-	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{}
-
-	// set Content-Type header
-	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
-	if localVarHTTPContentType != "" {
-		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
-	}
-
-	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/json"}
-
-	// set Accept header
-	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
-	if localVarHTTPHeaderAccept != "" {
-		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
-	}
-	if r.ctx != nil {
-		// API Key Authentication
-		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
-			if apiKey, ok := auth["Bearer"]; ok {
-				var key string
-				if apiKey.Prefix != "" {
-					key = apiKey.Prefix + " " + apiKey.Key
-				} else {
-					key = apiKey.Key
-				}
-				localVarHeaderParams["Authorization"] = key
-			}
-		}
-	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
-	if err != nil {
-		return localVarReturnValue, nil, err
-	}
-
-	localVarHTTPResponse, err := a.client.callAPI(req)
-	if err != nil || localVarHTTPResponse == nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
-	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
-	if err != nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
-		}
-		if localVarHTTPResponse.StatusCode == 404 {
-			var v string
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode == 500 {
-			var v string
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-	if err != nil {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: err.Error(),
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	return localVarReturnValue, localVarHTTPResponse, nil
-}
-
 type ApiIndexNodeSecurityGetRequest struct {
 	ctx context.Context
 	ApiService *IndicesAPIService
@@ -136022,6 +136022,391 @@ func (a *IndicesAPIService) IndexOracleGetExecute(r ApiIndexOracleGetRequest) (*
 	}
 
 	localVarPath := localBasePath + "/v3/index/oracle"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	if r.page != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
+	}
+	if r.limit != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
+	}
+	if r.cursor != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "cursor", r.cursor, "form", "")
+	}
+	if r.startCursor != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "start_cursor", r.startCursor, "form", "")
+	}
+	if r.order != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "order", r.order, "form", "")
+	}
+	if r.sort != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "sort", r.sort, "form", "")
+	}
+	if r.cve != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "cve", r.cve, "form", "")
+	}
+	if r.alias != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "alias", r.alias, "form", "")
+	}
+	if r.iava != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "iava", r.iava, "form", "")
+	}
+	if r.jvndb != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "jvndb", r.jvndb, "form", "")
+	}
+	if r.ilvn != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "ilvn", r.ilvn, "form", "")
+	}
+	if r.threatActor != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "threat_actor", r.threatActor, "form", "")
+	}
+	if r.mitreId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "mitre_id", r.mitreId, "form", "")
+	}
+	if r.mispId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "misp_id", r.mispId, "form", "")
+	}
+	if r.ransomware != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "ransomware", r.ransomware, "form", "")
+	}
+	if r.botnet != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "botnet", r.botnet, "form", "")
+	}
+	if r.published != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "published", r.published, "form", "")
+	}
+	if r.date != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "date", r.date, "form", "")
+	}
+	if r.updatedAtStartDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "updatedAtStartDate", r.updatedAtStartDate, "form", "")
+	}
+	if r.updatedAtEndDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "updatedAtEndDate", r.updatedAtEndDate, "form", "")
+	}
+	if r.lastModStartDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "lastModStartDate", r.lastModStartDate, "form", "")
+	}
+	if r.lastModEndDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "lastModEndDate", r.lastModEndDate, "form", "")
+	}
+	if r.pubStartDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pubStartDate", r.pubStartDate, "form", "")
+	}
+	if r.pubEndDate != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "pubEndDate", r.pubEndDate, "form", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["Bearer"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiIndexOraclePurlsGetRequest struct {
+	ctx context.Context
+	ApiService *IndicesAPIService
+	page *int32
+	limit *int32
+	cursor *string
+	startCursor *string
+	order *string
+	sort *string
+	cve *string
+	alias *string
+	iava *string
+	jvndb *string
+	ilvn *string
+	threatActor *string
+	mitreId *string
+	mispId *string
+	ransomware *string
+	botnet *string
+	published *string
+	date *string
+	updatedAtStartDate *string
+	updatedAtEndDate *string
+	lastModStartDate *string
+	lastModEndDate *string
+	pubStartDate *string
+	pubEndDate *string
+}
+
+// set the page number of the response
+func (r ApiIndexOraclePurlsGetRequest) Page(page int32) ApiIndexOraclePurlsGetRequest {
+	r.page = &page
+	return r
+}
+
+// limit the number of findings in the response
+func (r ApiIndexOraclePurlsGetRequest) Limit(limit int32) ApiIndexOraclePurlsGetRequest {
+	r.limit = &limit
+	return r
+}
+
+// continue server-side paging using a cursor id
+func (r ApiIndexOraclePurlsGetRequest) Cursor(cursor string) ApiIndexOraclePurlsGetRequest {
+	r.cursor = &cursor
+	return r
+}
+
+// request server-side paging
+func (r ApiIndexOraclePurlsGetRequest) StartCursor(startCursor string) ApiIndexOraclePurlsGetRequest {
+	r.startCursor = &startCursor
+	return r
+}
+
+// direction of the sort
+func (r ApiIndexOraclePurlsGetRequest) Order(order string) ApiIndexOraclePurlsGetRequest {
+	r.order = &order
+	return r
+}
+
+// field by which to sort the results
+func (r ApiIndexOraclePurlsGetRequest) Sort(sort string) ApiIndexOraclePurlsGetRequest {
+	r.sort = &sort
+	return r
+}
+
+// Specify a CVE ID to search with.
+func (r ApiIndexOraclePurlsGetRequest) Cve(cve string) ApiIndexOraclePurlsGetRequest {
+	r.cve = &cve
+	return r
+}
+
+// Specify a vulnerability alias to search with.
+func (r ApiIndexOraclePurlsGetRequest) Alias(alias string) ApiIndexOraclePurlsGetRequest {
+	r.alias = &alias
+	return r
+}
+
+// Specify an IAVA ID to search with.
+func (r ApiIndexOraclePurlsGetRequest) Iava(iava string) ApiIndexOraclePurlsGetRequest {
+	r.iava = &iava
+	return r
+}
+
+// Specify a JVNDB ID to search with.
+func (r ApiIndexOraclePurlsGetRequest) Jvndb(jvndb string) ApiIndexOraclePurlsGetRequest {
+	r.jvndb = &jvndb
+	return r
+}
+
+// Specify an ILVN ID to search with.
+func (r ApiIndexOraclePurlsGetRequest) Ilvn(ilvn string) ApiIndexOraclePurlsGetRequest {
+	r.ilvn = &ilvn
+	return r
+}
+
+// Specify a threat actor name to search with.
+func (r ApiIndexOraclePurlsGetRequest) ThreatActor(threatActor string) ApiIndexOraclePurlsGetRequest {
+	r.threatActor = &threatActor
+	return r
+}
+
+// Specify a MITRE ID to search with.
+func (r ApiIndexOraclePurlsGetRequest) MitreId(mitreId string) ApiIndexOraclePurlsGetRequest {
+	r.mitreId = &mitreId
+	return r
+}
+
+// Specify a MISP ID to search with.
+func (r ApiIndexOraclePurlsGetRequest) MispId(mispId string) ApiIndexOraclePurlsGetRequest {
+	r.mispId = &mispId
+	return r
+}
+
+// Specify a ransomeware family name to search with.
+func (r ApiIndexOraclePurlsGetRequest) Ransomware(ransomware string) ApiIndexOraclePurlsGetRequest {
+	r.ransomware = &ransomware
+	return r
+}
+
+// Specify a botnet name to search with.
+func (r ApiIndexOraclePurlsGetRequest) Botnet(botnet string) ApiIndexOraclePurlsGetRequest {
+	r.botnet = &botnet
+	return r
+}
+
+// Specify a published date
+func (r ApiIndexOraclePurlsGetRequest) Published(published string) ApiIndexOraclePurlsGetRequest {
+	r.published = &published
+	return r
+}
+
+// Specify an exact published date to filter with.
+func (r ApiIndexOraclePurlsGetRequest) Date(date string) ApiIndexOraclePurlsGetRequest {
+	r.date = &date
+	return r
+}
+
+// Specify a starting &#39;updated-at&#39; date to filter with.
+func (r ApiIndexOraclePurlsGetRequest) UpdatedAtStartDate(updatedAtStartDate string) ApiIndexOraclePurlsGetRequest {
+	r.updatedAtStartDate = &updatedAtStartDate
+	return r
+}
+
+// Specify an ending &#39;updated-at&#39; date to filter with.
+func (r ApiIndexOraclePurlsGetRequest) UpdatedAtEndDate(updatedAtEndDate string) ApiIndexOraclePurlsGetRequest {
+	r.updatedAtEndDate = &updatedAtEndDate
+	return r
+}
+
+// Specify a starting last modified date to filter with.
+func (r ApiIndexOraclePurlsGetRequest) LastModStartDate(lastModStartDate string) ApiIndexOraclePurlsGetRequest {
+	r.lastModStartDate = &lastModStartDate
+	return r
+}
+
+// Specify an ending last modified date to filter with.
+func (r ApiIndexOraclePurlsGetRequest) LastModEndDate(lastModEndDate string) ApiIndexOraclePurlsGetRequest {
+	r.lastModEndDate = &lastModEndDate
+	return r
+}
+
+// Specify a starting published date to filter with.
+func (r ApiIndexOraclePurlsGetRequest) PubStartDate(pubStartDate string) ApiIndexOraclePurlsGetRequest {
+	r.pubStartDate = &pubStartDate
+	return r
+}
+
+// Specify an ending published date to filter with.
+func (r ApiIndexOraclePurlsGetRequest) PubEndDate(pubEndDate string) ApiIndexOraclePurlsGetRequest {
+	r.pubEndDate = &pubEndDate
+	return r
+}
+
+func (r ApiIndexOraclePurlsGetRequest) Execute() (*RenderResponseWithMetadataArrayPurlsPurlResponsePaginatePagination, *http.Response, error) {
+	return r.ApiService.IndexOraclePurlsGetExecute(r)
+}
+
+/*
+IndexOraclePurlsGet Return vulnerability data stored in index \"oracle-purls\"
+
+### Overview
+This endpoint allows you to retrieve a paginated list of all documents from the oracle-purls index. \
+By default, a maximum of 100 documents are shown per page.
+
+**Index Description:** Oracle Purls
+
+### Paging Over Large Data (cursor)
+In order to allow users to iterate over large index datasets, this endpoint provides a server-side
+"cursor" mechanism. To use the cursor, first call `GET /index/oracle-purls?start_cursor`, the response will
+have a `next_cursor` id that clients will need to pass as a query parameter to the next request like
+`GET /index/oracle-purls?cursor=<next_cursor_id>`
+
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiIndexOraclePurlsGetRequest
+*/
+func (a *IndicesAPIService) IndexOraclePurlsGet(ctx context.Context) ApiIndexOraclePurlsGetRequest {
+	return ApiIndexOraclePurlsGetRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return RenderResponseWithMetadataArrayPurlsPurlResponsePaginatePagination
+func (a *IndicesAPIService) IndexOraclePurlsGetExecute(r ApiIndexOraclePurlsGetRequest) (*RenderResponseWithMetadataArrayPurlsPurlResponsePaginatePagination, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *RenderResponseWithMetadataArrayPurlsPurlResponsePaginatePagination
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "IndicesAPIService.IndexOraclePurlsGet")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/v3/index/oracle-purls"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -170475,6 +170860,7 @@ type ApiIndexTargetIntelGetRequest struct {
 	protocol *string
 	transport *string
 	port *string
+	scanId *string
 	containsCve *bool
 	confirmed *bool
 	classifications *string
@@ -170600,6 +170986,12 @@ func (r ApiIndexTargetIntelGetRequest) Transport(transport string) ApiIndexTarge
 // Port number
 func (r ApiIndexTargetIntelGetRequest) Port(port string) ApiIndexTargetIntelGetRequest {
 	r.port = &port
+	return r
+}
+
+// Rescan request id (from POST /target-intel/rescan) that produced the record; one or more, comma-delimited
+func (r ApiIndexTargetIntelGetRequest) ScanId(scanId string) ApiIndexTargetIntelGetRequest {
+	r.scanId = &scanId
 	return r
 }
 
@@ -170782,6 +171174,9 @@ func (a *IndicesAPIService) IndexTargetIntelGetExecute(r ApiIndexTargetIntelGetR
 	}
 	if r.port != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "port", r.port, "form", "")
+	}
+	if r.scanId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "scan_id", r.scanId, "form", "")
 	}
 	if r.containsCve != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "contains_cve", r.containsCve, "form", "")
@@ -186682,391 +187077,6 @@ func (a *IndicesAPIService) IndexVulncheckNvd2GetExecute(r ApiIndexVulncheckNvd2
 	}
 
 	localVarPath := localBasePath + "/v3/index/vulncheck-nvd2"
-
-	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := url.Values{}
-	localVarFormParams := url.Values{}
-
-	if r.page != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
-	}
-	if r.limit != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
-	}
-	if r.cursor != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "cursor", r.cursor, "form", "")
-	}
-	if r.startCursor != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "start_cursor", r.startCursor, "form", "")
-	}
-	if r.order != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "order", r.order, "form", "")
-	}
-	if r.sort != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "sort", r.sort, "form", "")
-	}
-	if r.cve != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "cve", r.cve, "form", "")
-	}
-	if r.alias != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "alias", r.alias, "form", "")
-	}
-	if r.iava != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "iava", r.iava, "form", "")
-	}
-	if r.jvndb != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "jvndb", r.jvndb, "form", "")
-	}
-	if r.ilvn != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "ilvn", r.ilvn, "form", "")
-	}
-	if r.threatActor != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "threat_actor", r.threatActor, "form", "")
-	}
-	if r.mitreId != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "mitre_id", r.mitreId, "form", "")
-	}
-	if r.mispId != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "misp_id", r.mispId, "form", "")
-	}
-	if r.ransomware != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "ransomware", r.ransomware, "form", "")
-	}
-	if r.botnet != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "botnet", r.botnet, "form", "")
-	}
-	if r.published != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "published", r.published, "form", "")
-	}
-	if r.date != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "date", r.date, "form", "")
-	}
-	if r.updatedAtStartDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "updatedAtStartDate", r.updatedAtStartDate, "form", "")
-	}
-	if r.updatedAtEndDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "updatedAtEndDate", r.updatedAtEndDate, "form", "")
-	}
-	if r.lastModStartDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "lastModStartDate", r.lastModStartDate, "form", "")
-	}
-	if r.lastModEndDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "lastModEndDate", r.lastModEndDate, "form", "")
-	}
-	if r.pubStartDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "pubStartDate", r.pubStartDate, "form", "")
-	}
-	if r.pubEndDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "pubEndDate", r.pubEndDate, "form", "")
-	}
-	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{}
-
-	// set Content-Type header
-	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
-	if localVarHTTPContentType != "" {
-		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
-	}
-
-	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/json"}
-
-	// set Accept header
-	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
-	if localVarHTTPHeaderAccept != "" {
-		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
-	}
-	if r.ctx != nil {
-		// API Key Authentication
-		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
-			if apiKey, ok := auth["Bearer"]; ok {
-				var key string
-				if apiKey.Prefix != "" {
-					key = apiKey.Prefix + " " + apiKey.Key
-				} else {
-					key = apiKey.Key
-				}
-				localVarHeaderParams["Authorization"] = key
-			}
-		}
-	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
-	if err != nil {
-		return localVarReturnValue, nil, err
-	}
-
-	localVarHTTPResponse, err := a.client.callAPI(req)
-	if err != nil || localVarHTTPResponse == nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
-	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
-	if err != nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
-		}
-		if localVarHTTPResponse.StatusCode == 404 {
-			var v string
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode == 500 {
-			var v string
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-	if err != nil {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: err.Error(),
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	return localVarReturnValue, localVarHTTPResponse, nil
-}
-
-type ApiIndexVulncheckNvdGetRequest struct {
-	ctx context.Context
-	ApiService *IndicesAPIService
-	page *int32
-	limit *int32
-	cursor *string
-	startCursor *string
-	order *string
-	sort *string
-	cve *string
-	alias *string
-	iava *string
-	jvndb *string
-	ilvn *string
-	threatActor *string
-	mitreId *string
-	mispId *string
-	ransomware *string
-	botnet *string
-	published *string
-	date *string
-	updatedAtStartDate *string
-	updatedAtEndDate *string
-	lastModStartDate *string
-	lastModEndDate *string
-	pubStartDate *string
-	pubEndDate *string
-}
-
-// set the page number of the response
-func (r ApiIndexVulncheckNvdGetRequest) Page(page int32) ApiIndexVulncheckNvdGetRequest {
-	r.page = &page
-	return r
-}
-
-// limit the number of findings in the response
-func (r ApiIndexVulncheckNvdGetRequest) Limit(limit int32) ApiIndexVulncheckNvdGetRequest {
-	r.limit = &limit
-	return r
-}
-
-// continue server-side paging using a cursor id
-func (r ApiIndexVulncheckNvdGetRequest) Cursor(cursor string) ApiIndexVulncheckNvdGetRequest {
-	r.cursor = &cursor
-	return r
-}
-
-// request server-side paging
-func (r ApiIndexVulncheckNvdGetRequest) StartCursor(startCursor string) ApiIndexVulncheckNvdGetRequest {
-	r.startCursor = &startCursor
-	return r
-}
-
-// direction of the sort
-func (r ApiIndexVulncheckNvdGetRequest) Order(order string) ApiIndexVulncheckNvdGetRequest {
-	r.order = &order
-	return r
-}
-
-// field by which to sort the results
-func (r ApiIndexVulncheckNvdGetRequest) Sort(sort string) ApiIndexVulncheckNvdGetRequest {
-	r.sort = &sort
-	return r
-}
-
-// Specify a CVE ID to search with.
-func (r ApiIndexVulncheckNvdGetRequest) Cve(cve string) ApiIndexVulncheckNvdGetRequest {
-	r.cve = &cve
-	return r
-}
-
-// Specify a vulnerability alias to search with.
-func (r ApiIndexVulncheckNvdGetRequest) Alias(alias string) ApiIndexVulncheckNvdGetRequest {
-	r.alias = &alias
-	return r
-}
-
-// Specify an IAVA ID to search with.
-func (r ApiIndexVulncheckNvdGetRequest) Iava(iava string) ApiIndexVulncheckNvdGetRequest {
-	r.iava = &iava
-	return r
-}
-
-// Specify a JVNDB ID to search with.
-func (r ApiIndexVulncheckNvdGetRequest) Jvndb(jvndb string) ApiIndexVulncheckNvdGetRequest {
-	r.jvndb = &jvndb
-	return r
-}
-
-// Specify an ILVN ID to search with.
-func (r ApiIndexVulncheckNvdGetRequest) Ilvn(ilvn string) ApiIndexVulncheckNvdGetRequest {
-	r.ilvn = &ilvn
-	return r
-}
-
-// Specify a threat actor name to search with.
-func (r ApiIndexVulncheckNvdGetRequest) ThreatActor(threatActor string) ApiIndexVulncheckNvdGetRequest {
-	r.threatActor = &threatActor
-	return r
-}
-
-// Specify a MITRE ID to search with.
-func (r ApiIndexVulncheckNvdGetRequest) MitreId(mitreId string) ApiIndexVulncheckNvdGetRequest {
-	r.mitreId = &mitreId
-	return r
-}
-
-// Specify a MISP ID to search with.
-func (r ApiIndexVulncheckNvdGetRequest) MispId(mispId string) ApiIndexVulncheckNvdGetRequest {
-	r.mispId = &mispId
-	return r
-}
-
-// Specify a ransomeware family name to search with.
-func (r ApiIndexVulncheckNvdGetRequest) Ransomware(ransomware string) ApiIndexVulncheckNvdGetRequest {
-	r.ransomware = &ransomware
-	return r
-}
-
-// Specify a botnet name to search with.
-func (r ApiIndexVulncheckNvdGetRequest) Botnet(botnet string) ApiIndexVulncheckNvdGetRequest {
-	r.botnet = &botnet
-	return r
-}
-
-// Specify a published date
-func (r ApiIndexVulncheckNvdGetRequest) Published(published string) ApiIndexVulncheckNvdGetRequest {
-	r.published = &published
-	return r
-}
-
-// Specify an exact published date to filter with.
-func (r ApiIndexVulncheckNvdGetRequest) Date(date string) ApiIndexVulncheckNvdGetRequest {
-	r.date = &date
-	return r
-}
-
-// Specify a starting &#39;updated-at&#39; date to filter with.
-func (r ApiIndexVulncheckNvdGetRequest) UpdatedAtStartDate(updatedAtStartDate string) ApiIndexVulncheckNvdGetRequest {
-	r.updatedAtStartDate = &updatedAtStartDate
-	return r
-}
-
-// Specify an ending &#39;updated-at&#39; date to filter with.
-func (r ApiIndexVulncheckNvdGetRequest) UpdatedAtEndDate(updatedAtEndDate string) ApiIndexVulncheckNvdGetRequest {
-	r.updatedAtEndDate = &updatedAtEndDate
-	return r
-}
-
-// Specify a starting last modified date to filter with.
-func (r ApiIndexVulncheckNvdGetRequest) LastModStartDate(lastModStartDate string) ApiIndexVulncheckNvdGetRequest {
-	r.lastModStartDate = &lastModStartDate
-	return r
-}
-
-// Specify an ending last modified date to filter with.
-func (r ApiIndexVulncheckNvdGetRequest) LastModEndDate(lastModEndDate string) ApiIndexVulncheckNvdGetRequest {
-	r.lastModEndDate = &lastModEndDate
-	return r
-}
-
-// Specify a starting published date to filter with.
-func (r ApiIndexVulncheckNvdGetRequest) PubStartDate(pubStartDate string) ApiIndexVulncheckNvdGetRequest {
-	r.pubStartDate = &pubStartDate
-	return r
-}
-
-// Specify an ending published date to filter with.
-func (r ApiIndexVulncheckNvdGetRequest) PubEndDate(pubEndDate string) ApiIndexVulncheckNvdGetRequest {
-	r.pubEndDate = &pubEndDate
-	return r
-}
-
-func (r ApiIndexVulncheckNvdGetRequest) Execute() (*RenderResponseWithMetadataArrayApiCveItemsExtendedPaginatePagination, *http.Response, error) {
-	return r.ApiService.IndexVulncheckNvdGetExecute(r)
-}
-
-/*
-IndexVulncheckNvdGet Return vulnerability data stored in index \"vulncheck-nvd\"
-
-### Overview
-This endpoint allows you to retrieve a paginated list of all documents from the vulncheck-nvd index. \
-By default, a maximum of 100 documents are shown per page.
-
-**Index Description:** VulnCheck NVD
-
-### Paging Over Large Data (cursor)
-In order to allow users to iterate over large index datasets, this endpoint provides a server-side
-"cursor" mechanism. To use the cursor, first call `GET /index/vulncheck-nvd?start_cursor`, the response will
-have a `next_cursor` id that clients will need to pass as a query parameter to the next request like
-`GET /index/vulncheck-nvd?cursor=<next_cursor_id>`
-
-
- @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @return ApiIndexVulncheckNvdGetRequest
-*/
-func (a *IndicesAPIService) IndexVulncheckNvdGet(ctx context.Context) ApiIndexVulncheckNvdGetRequest {
-	return ApiIndexVulncheckNvdGetRequest{
-		ApiService: a,
-		ctx: ctx,
-	}
-}
-
-// Execute executes the request
-//  @return RenderResponseWithMetadataArrayApiCveItemsExtendedPaginatePagination
-func (a *IndicesAPIService) IndexVulncheckNvdGetExecute(r ApiIndexVulncheckNvdGetRequest) (*RenderResponseWithMetadataArrayApiCveItemsExtendedPaginatePagination, *http.Response, error) {
-	var (
-		localVarHTTPMethod   = http.MethodGet
-		localVarPostBody     interface{}
-		formFiles            []formFile
-		localVarReturnValue  *RenderResponseWithMetadataArrayApiCveItemsExtendedPaginatePagination
-	)
-
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "IndicesAPIService.IndexVulncheckNvdGet")
-	if err != nil {
-		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
-	}
-
-	localVarPath := localBasePath + "/v3/index/vulncheck-nvd"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
