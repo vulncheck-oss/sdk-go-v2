@@ -39,6 +39,7 @@ type AdvisoryAlmaLinuxUpdate struct {
 	Title *string `json:"title,omitempty"`
 	Type *string `json:"type,omitempty"`
 	UpdateUrl *string `json:"update_url,omitempty"`
+	UpdatedAt *string `json:"updated_at,omitempty"`
 	UpdatedDate *AdvisoryAlmaDate `json:"updated_date,omitempty"`
 	UpdateinfoId *string `json:"updateinfo_id,omitempty"`
 	Version *string `json:"version,omitempty"`
@@ -669,6 +670,38 @@ func (o *AdvisoryAlmaLinuxUpdate) SetUpdateUrl(v string) {
 	o.UpdateUrl = &v
 }
 
+// GetUpdatedAt returns the UpdatedAt field value if set, zero value otherwise.
+func (o *AdvisoryAlmaLinuxUpdate) GetUpdatedAt() string {
+	if o == nil || IsNil(o.UpdatedAt) {
+		var ret string
+		return ret
+	}
+	return *o.UpdatedAt
+}
+
+// GetUpdatedAtOk returns a tuple with the UpdatedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdvisoryAlmaLinuxUpdate) GetUpdatedAtOk() (*string, bool) {
+	if o == nil || IsNil(o.UpdatedAt) {
+		return nil, false
+	}
+	return o.UpdatedAt, true
+}
+
+// HasUpdatedAt returns a boolean if a field has been set.
+func (o *AdvisoryAlmaLinuxUpdate) HasUpdatedAt() bool {
+	if o != nil && !IsNil(o.UpdatedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetUpdatedAt gets a reference to the given string and assigns it to the UpdatedAt field.
+func (o *AdvisoryAlmaLinuxUpdate) SetUpdatedAt(v string) {
+	o.UpdatedAt = &v
+}
+
 // GetUpdatedDate returns the UpdatedDate field value if set, zero value otherwise.
 func (o *AdvisoryAlmaLinuxUpdate) GetUpdatedDate() AdvisoryAlmaDate {
 	if o == nil || IsNil(o.UpdatedDate) {
@@ -831,6 +864,9 @@ func (o AdvisoryAlmaLinuxUpdate) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.UpdateUrl) {
 		toSerialize["update_url"] = o.UpdateUrl
+	}
+	if !IsNil(o.UpdatedAt) {
+		toSerialize["updated_at"] = o.UpdatedAt
 	}
 	if !IsNil(o.UpdatedDate) {
 		toSerialize["updated_date"] = o.UpdatedDate

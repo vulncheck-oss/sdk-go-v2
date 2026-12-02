@@ -27,6 +27,7 @@ type AdvisoryRemediationData struct {
 	GroupIds []string `json:"group_ids,omitempty"`
 	ProductIds []string `json:"product_ids,omitempty"`
 	RestartRequired *AdvisoryRestartData `json:"restart_required,omitempty"`
+	Url *string `json:"url,omitempty"`
 }
 
 // NewAdvisoryRemediationData instantiates a new AdvisoryRemediationData object
@@ -270,6 +271,38 @@ func (o *AdvisoryRemediationData) SetRestartRequired(v AdvisoryRestartData) {
 	o.RestartRequired = &v
 }
 
+// GetUrl returns the Url field value if set, zero value otherwise.
+func (o *AdvisoryRemediationData) GetUrl() string {
+	if o == nil || IsNil(o.Url) {
+		var ret string
+		return ret
+	}
+	return *o.Url
+}
+
+// GetUrlOk returns a tuple with the Url field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdvisoryRemediationData) GetUrlOk() (*string, bool) {
+	if o == nil || IsNil(o.Url) {
+		return nil, false
+	}
+	return o.Url, true
+}
+
+// HasUrl returns a boolean if a field has been set.
+func (o *AdvisoryRemediationData) HasUrl() bool {
+	if o != nil && !IsNil(o.Url) {
+		return true
+	}
+
+	return false
+}
+
+// SetUrl gets a reference to the given string and assigns it to the Url field.
+func (o *AdvisoryRemediationData) SetUrl(v string) {
+	o.Url = &v
+}
+
 func (o AdvisoryRemediationData) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -300,6 +333,9 @@ func (o AdvisoryRemediationData) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.RestartRequired) {
 		toSerialize["restart_required"] = o.RestartRequired
+	}
+	if !IsNil(o.Url) {
+		toSerialize["url"] = o.Url
 	}
 	return toSerialize, nil
 }

@@ -21,12 +21,22 @@ var _ MappedNullable = &AdvisoryWordfence{}
 // AdvisoryWordfence advisory.Wordfence
 type AdvisoryWordfence struct {
 	Affected []string `json:"affected,omitempty"`
+	// Credit lists the crediting researchers (0..n). Omitted when empty.
+	Credit []string `json:"credit,omitempty"`
 	Cve []string `json:"cve,omitempty"`
+	// CVSSRating is the feed's textual severity (e.g. \"High\").
+	CvssRating *string `json:"cvss_rating,omitempty"`
 	CvssScore *string `json:"cvss_score,omitempty"`
 	CvssVector *string `json:"cvss_vector,omitempty"`
+	// CWE is the feed's cwe.id (e.g. \"CWE-22\").
+	Cwe *string `json:"cwe,omitempty"`
 	DateAdded *string `json:"date_added,omitempty"`
 	Fixed []string `json:"fixed,omitempty"`
+	// ID is the feed's stable vulnerability id. UUID keys on it.
+	Id *string `json:"id,omitempty"`
 	References []string `json:"references,omitempty"`
+	// Software carries the full per-product structure. Affected/Fixed are a flattened view of it; Software is the source of truth for multi-product records.
+	Software []AdvisoryWordfenceSoftware `json:"software,omitempty"`
 	Summary *string `json:"summary,omitempty"`
 	Title *string `json:"title,omitempty"`
 	UpdatedAt *string `json:"updated_at,omitempty"`
@@ -82,6 +92,38 @@ func (o *AdvisoryWordfence) SetAffected(v []string) {
 	o.Affected = v
 }
 
+// GetCredit returns the Credit field value if set, zero value otherwise.
+func (o *AdvisoryWordfence) GetCredit() []string {
+	if o == nil || IsNil(o.Credit) {
+		var ret []string
+		return ret
+	}
+	return o.Credit
+}
+
+// GetCreditOk returns a tuple with the Credit field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdvisoryWordfence) GetCreditOk() ([]string, bool) {
+	if o == nil || IsNil(o.Credit) {
+		return nil, false
+	}
+	return o.Credit, true
+}
+
+// HasCredit returns a boolean if a field has been set.
+func (o *AdvisoryWordfence) HasCredit() bool {
+	if o != nil && !IsNil(o.Credit) {
+		return true
+	}
+
+	return false
+}
+
+// SetCredit gets a reference to the given []string and assigns it to the Credit field.
+func (o *AdvisoryWordfence) SetCredit(v []string) {
+	o.Credit = v
+}
+
 // GetCve returns the Cve field value if set, zero value otherwise.
 func (o *AdvisoryWordfence) GetCve() []string {
 	if o == nil || IsNil(o.Cve) {
@@ -112,6 +154,38 @@ func (o *AdvisoryWordfence) HasCve() bool {
 // SetCve gets a reference to the given []string and assigns it to the Cve field.
 func (o *AdvisoryWordfence) SetCve(v []string) {
 	o.Cve = v
+}
+
+// GetCvssRating returns the CvssRating field value if set, zero value otherwise.
+func (o *AdvisoryWordfence) GetCvssRating() string {
+	if o == nil || IsNil(o.CvssRating) {
+		var ret string
+		return ret
+	}
+	return *o.CvssRating
+}
+
+// GetCvssRatingOk returns a tuple with the CvssRating field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdvisoryWordfence) GetCvssRatingOk() (*string, bool) {
+	if o == nil || IsNil(o.CvssRating) {
+		return nil, false
+	}
+	return o.CvssRating, true
+}
+
+// HasCvssRating returns a boolean if a field has been set.
+func (o *AdvisoryWordfence) HasCvssRating() bool {
+	if o != nil && !IsNil(o.CvssRating) {
+		return true
+	}
+
+	return false
+}
+
+// SetCvssRating gets a reference to the given string and assigns it to the CvssRating field.
+func (o *AdvisoryWordfence) SetCvssRating(v string) {
+	o.CvssRating = &v
 }
 
 // GetCvssScore returns the CvssScore field value if set, zero value otherwise.
@@ -178,6 +252,38 @@ func (o *AdvisoryWordfence) SetCvssVector(v string) {
 	o.CvssVector = &v
 }
 
+// GetCwe returns the Cwe field value if set, zero value otherwise.
+func (o *AdvisoryWordfence) GetCwe() string {
+	if o == nil || IsNil(o.Cwe) {
+		var ret string
+		return ret
+	}
+	return *o.Cwe
+}
+
+// GetCweOk returns a tuple with the Cwe field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdvisoryWordfence) GetCweOk() (*string, bool) {
+	if o == nil || IsNil(o.Cwe) {
+		return nil, false
+	}
+	return o.Cwe, true
+}
+
+// HasCwe returns a boolean if a field has been set.
+func (o *AdvisoryWordfence) HasCwe() bool {
+	if o != nil && !IsNil(o.Cwe) {
+		return true
+	}
+
+	return false
+}
+
+// SetCwe gets a reference to the given string and assigns it to the Cwe field.
+func (o *AdvisoryWordfence) SetCwe(v string) {
+	o.Cwe = &v
+}
+
 // GetDateAdded returns the DateAdded field value if set, zero value otherwise.
 func (o *AdvisoryWordfence) GetDateAdded() string {
 	if o == nil || IsNil(o.DateAdded) {
@@ -242,6 +348,38 @@ func (o *AdvisoryWordfence) SetFixed(v []string) {
 	o.Fixed = v
 }
 
+// GetId returns the Id field value if set, zero value otherwise.
+func (o *AdvisoryWordfence) GetId() string {
+	if o == nil || IsNil(o.Id) {
+		var ret string
+		return ret
+	}
+	return *o.Id
+}
+
+// GetIdOk returns a tuple with the Id field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdvisoryWordfence) GetIdOk() (*string, bool) {
+	if o == nil || IsNil(o.Id) {
+		return nil, false
+	}
+	return o.Id, true
+}
+
+// HasId returns a boolean if a field has been set.
+func (o *AdvisoryWordfence) HasId() bool {
+	if o != nil && !IsNil(o.Id) {
+		return true
+	}
+
+	return false
+}
+
+// SetId gets a reference to the given string and assigns it to the Id field.
+func (o *AdvisoryWordfence) SetId(v string) {
+	o.Id = &v
+}
+
 // GetReferences returns the References field value if set, zero value otherwise.
 func (o *AdvisoryWordfence) GetReferences() []string {
 	if o == nil || IsNil(o.References) {
@@ -272,6 +410,38 @@ func (o *AdvisoryWordfence) HasReferences() bool {
 // SetReferences gets a reference to the given []string and assigns it to the References field.
 func (o *AdvisoryWordfence) SetReferences(v []string) {
 	o.References = v
+}
+
+// GetSoftware returns the Software field value if set, zero value otherwise.
+func (o *AdvisoryWordfence) GetSoftware() []AdvisoryWordfenceSoftware {
+	if o == nil || IsNil(o.Software) {
+		var ret []AdvisoryWordfenceSoftware
+		return ret
+	}
+	return o.Software
+}
+
+// GetSoftwareOk returns a tuple with the Software field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdvisoryWordfence) GetSoftwareOk() ([]AdvisoryWordfenceSoftware, bool) {
+	if o == nil || IsNil(o.Software) {
+		return nil, false
+	}
+	return o.Software, true
+}
+
+// HasSoftware returns a boolean if a field has been set.
+func (o *AdvisoryWordfence) HasSoftware() bool {
+	if o != nil && !IsNil(o.Software) {
+		return true
+	}
+
+	return false
+}
+
+// SetSoftware gets a reference to the given []AdvisoryWordfenceSoftware and assigns it to the Software field.
+func (o *AdvisoryWordfence) SetSoftware(v []AdvisoryWordfenceSoftware) {
+	o.Software = v
 }
 
 // GetSummary returns the Summary field value if set, zero value otherwise.
@@ -415,8 +585,14 @@ func (o AdvisoryWordfence) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Affected) {
 		toSerialize["affected"] = o.Affected
 	}
+	if !IsNil(o.Credit) {
+		toSerialize["credit"] = o.Credit
+	}
 	if !IsNil(o.Cve) {
 		toSerialize["cve"] = o.Cve
+	}
+	if !IsNil(o.CvssRating) {
+		toSerialize["cvss_rating"] = o.CvssRating
 	}
 	if !IsNil(o.CvssScore) {
 		toSerialize["cvss_score"] = o.CvssScore
@@ -424,14 +600,23 @@ func (o AdvisoryWordfence) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.CvssVector) {
 		toSerialize["cvss_vector"] = o.CvssVector
 	}
+	if !IsNil(o.Cwe) {
+		toSerialize["cwe"] = o.Cwe
+	}
 	if !IsNil(o.DateAdded) {
 		toSerialize["date_added"] = o.DateAdded
 	}
 	if !IsNil(o.Fixed) {
 		toSerialize["fixed"] = o.Fixed
 	}
+	if !IsNil(o.Id) {
+		toSerialize["id"] = o.Id
+	}
 	if !IsNil(o.References) {
 		toSerialize["references"] = o.References
+	}
+	if !IsNil(o.Software) {
+		toSerialize["software"] = o.Software
 	}
 	if !IsNil(o.Summary) {
 		toSerialize["summary"] = o.Summary

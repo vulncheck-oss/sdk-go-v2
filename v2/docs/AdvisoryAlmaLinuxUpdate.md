@@ -23,6 +23,7 @@ Name | Type | Description | Notes
 **Title** | Pointer to **string** |  | [optional] 
 **Type** | Pointer to **string** |  | [optional] 
 **UpdateUrl** | Pointer to **string** |  | [optional] 
+**UpdatedAt** | Pointer to **string** |  | [optional] 
 **UpdatedDate** | Pointer to [**AdvisoryAlmaDate**](AdvisoryAlmaDate.md) |  | [optional] 
 **UpdateinfoId** | Pointer to **string** |  | [optional] 
 **Version** | Pointer to **string** |  | [optional] 
@@ -520,6 +521,31 @@ SetUpdateUrl sets UpdateUrl field to given value.
 `func (o *AdvisoryAlmaLinuxUpdate) HasUpdateUrl() bool`
 
 HasUpdateUrl returns a boolean if a field has been set.
+
+### GetUpdatedAt
+
+`func (o *AdvisoryAlmaLinuxUpdate) GetUpdatedAt() string`
+
+GetUpdatedAt returns the UpdatedAt field if non-nil, zero value otherwise.
+
+### GetUpdatedAtOk
+
+`func (o *AdvisoryAlmaLinuxUpdate) GetUpdatedAtOk() (*string, bool)`
+
+GetUpdatedAtOk returns a tuple with the UpdatedAt field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetUpdatedAt
+
+`func (o *AdvisoryAlmaLinuxUpdate) SetUpdatedAt(v string)`
+
+SetUpdatedAt sets UpdatedAt field to given value.
+
+### HasUpdatedAt
+
+`func (o *AdvisoryAlmaLinuxUpdate) HasUpdatedAt() bool`
+
+HasUpdatedAt returns a boolean if a field has been set.
 
 ### GetUpdatedDate
 

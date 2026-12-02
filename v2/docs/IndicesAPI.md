@@ -480,6 +480,7 @@ Method | HTTP request | Description
 [**IndexVmwareGet**](IndicesAPI.md#IndexVmwareGet) | **Get** /v3/index/vmware | Return vulnerability data stored in index \&quot;vmware\&quot;
 [**IndexVoidsecGet**](IndicesAPI.md#IndexVoidsecGet) | **Get** /v3/index/voidsec | Return vulnerability data stored in index \&quot;voidsec\&quot;
 [**IndexVulncheckAttackerInfrastructureGet**](IndicesAPI.md#IndexVulncheckAttackerInfrastructureGet) | **Get** /v3/index/vulncheck-attacker-infrastructure | Return vulnerability data stored in index \&quot;vulncheck-attacker-infrastructure\&quot;
+[**IndexVulncheckC2Get**](IndicesAPI.md#IndexVulncheckC2Get) | **Get** /v3/index/vulncheck-c2 | Return vulnerability data stored in index \&quot;vulncheck-c2\&quot;
 [**IndexVulncheckCanaries10dGet**](IndicesAPI.md#IndexVulncheckCanaries10dGet) | **Get** /v3/index/vulncheck-canaries-10d | Return vulnerability data stored in index \&quot;vulncheck-canaries-10d\&quot;
 [**IndexVulncheckCanaries30dGet**](IndicesAPI.md#IndexVulncheckCanaries30dGet) | **Get** /v3/index/vulncheck-canaries-30d | Return vulnerability data stored in index \&quot;vulncheck-canaries-30d\&quot;
 [**IndexVulncheckCanaries3dGet**](IndicesAPI.md#IndexVulncheckCanaries3dGet) | **Get** /v3/index/vulncheck-canaries-3d | Return vulnerability data stored in index \&quot;vulncheck-canaries-3d\&quot;
@@ -53850,6 +53851,112 @@ func main() {
 ### Other Parameters
 
 Other parameters are passed through a pointer to a apiIndexVulncheckAttackerInfrastructureGetRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **page** | **int32** | set the page number of the response | 
+ **limit** | **int32** | limit the number of findings in the response | 
+ **cursor** | **string** | continue server-side paging using a cursor id | 
+ **startCursor** | **string** | request server-side paging | 
+ **order** | **string** | direction of the sort | 
+ **sort** | **string** | field by which to sort the results | 
+ **ip** | **string** | Specify one or more IPv4 or IPv6 addresses (comma-delimited) | 
+ **hostname** | **string** | Match a string in the hostname | 
+ **port** | **string** | Port number | 
+ **asn** | **string** | Autonomous system number | 
+ **country** | **string** | Country name ISO-3166?? format | 
+ **countryCode** | **string** | Country code in ISO-3166?? format | 
+ **classifications** | **string** | Match one or more classification values | 
+ **source** | **string** | Match one or more source values | 
+ **date** | **string** | Specify an exact published date to filter with. | 
+ **updatedAtStartDate** | **string** | Specify a starting &#39;updated-at&#39; date to filter with. | 
+ **updatedAtEndDate** | **string** | Specify an ending &#39;updated-at&#39; date to filter with. | 
+ **lastModStartDate** | **string** | Specify a starting last modified date to filter with. | 
+ **lastModEndDate** | **string** | Specify an ending last modified date to filter with. | 
+ **pubStartDate** | **string** | Specify a starting published date to filter with. | 
+ **pubEndDate** | **string** | Specify an ending published date to filter with. | 
+
+### Return type
+
+[**RenderResponseWithMetadataArrayApiAttackerInfrastructurePaginatePagination**](RenderResponseWithMetadataArrayApiAttackerInfrastructurePaginatePagination.md)
+
+### Authorization
+
+[Bearer](../README.md#Bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## IndexVulncheckC2Get
+
+> RenderResponseWithMetadataArrayApiAttackerInfrastructurePaginatePagination IndexVulncheckC2Get(ctx).Page(page).Limit(limit).Cursor(cursor).StartCursor(startCursor).Order(order).Sort(sort).Ip(ip).Hostname(hostname).Port(port).Asn(asn).Country(country).CountryCode(countryCode).Classifications(classifications).Source(source).Date(date).UpdatedAtStartDate(updatedAtStartDate).UpdatedAtEndDate(updatedAtEndDate).LastModStartDate(lastModStartDate).LastModEndDate(lastModEndDate).PubStartDate(pubStartDate).PubEndDate(pubEndDate).Execute()
+
+Return vulnerability data stored in index \"vulncheck-c2\"
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/vulncheck-oss/sdk-go-v2/v2"
+)
+
+func main() {
+	page := int32(56) // int32 | set the page number of the response (optional)
+	limit := int32(56) // int32 | limit the number of findings in the response (optional)
+	cursor := "cursor_example" // string | continue server-side paging using a cursor id (optional)
+	startCursor := "startCursor_example" // string | request server-side paging (optional)
+	order := "order_example" // string | direction of the sort (optional)
+	sort := "sort_example" // string | field by which to sort the results (optional)
+	ip := "ip_example" // string | Specify one or more IPv4 or IPv6 addresses (comma-delimited) (optional)
+	hostname := "hostname_example" // string | Match a string in the hostname (optional)
+	port := "port_example" // string | Port number (optional)
+	asn := "asn_example" // string | Autonomous system number (optional)
+	country := "country_example" // string | Country name ISO-3166?? format (optional)
+	countryCode := "countryCode_example" // string | Country code in ISO-3166?? format (optional)
+	classifications := "classifications_example" // string | Match one or more classification values (optional)
+	source := "source_example" // string | Match one or more source values (optional)
+	date := "date_example" // string | Specify an exact published date to filter with. (optional)
+	updatedAtStartDate := "updatedAtStartDate_example" // string | Specify a starting 'updated-at' date to filter with. (optional)
+	updatedAtEndDate := "updatedAtEndDate_example" // string | Specify an ending 'updated-at' date to filter with. (optional)
+	lastModStartDate := "lastModStartDate_example" // string | Specify a starting last modified date to filter with. (optional)
+	lastModEndDate := "lastModEndDate_example" // string | Specify an ending last modified date to filter with. (optional)
+	pubStartDate := "pubStartDate_example" // string | Specify a starting published date to filter with. (optional)
+	pubEndDate := "pubEndDate_example" // string | Specify an ending published date to filter with. (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.IndicesAPI.IndexVulncheckC2Get(context.Background()).Page(page).Limit(limit).Cursor(cursor).StartCursor(startCursor).Order(order).Sort(sort).Ip(ip).Hostname(hostname).Port(port).Asn(asn).Country(country).CountryCode(countryCode).Classifications(classifications).Source(source).Date(date).UpdatedAtStartDate(updatedAtStartDate).UpdatedAtEndDate(updatedAtEndDate).LastModStartDate(lastModStartDate).LastModEndDate(lastModEndDate).PubStartDate(pubStartDate).PubEndDate(pubEndDate).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `IndicesAPI.IndexVulncheckC2Get``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `IndexVulncheckC2Get`: RenderResponseWithMetadataArrayApiAttackerInfrastructurePaginatePagination
+	fmt.Fprintf(os.Stdout, "Response from `IndicesAPI.IndexVulncheckC2Get`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiIndexVulncheckC2GetRequest struct via the builder pattern
 
 
 Name | Type | Description  | Notes
