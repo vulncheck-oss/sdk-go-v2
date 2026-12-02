@@ -4,6 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**AggregateSeverity** | Pointer to [**AdvisoryAggregateSeverity**](AdvisoryAggregateSeverity.md) |  | [optional] 
 **Category** | Pointer to **string** |  | [optional] 
 **CsafVersion** | Pointer to **string** |  | [optional] 
 **Distribution** | Pointer to **map[string]interface{}** | advisory.CSAFDistribution | [optional] 
@@ -11,7 +12,7 @@ Name | Type | Description | Notes
 **Notes** | Pointer to [**[]AdvisoryCSAFNote**](AdvisoryCSAFNote.md) | used by ncsc | [optional] 
 **Publisher** | Pointer to [**AdvisoryPublisher**](AdvisoryPublisher.md) |  | [optional] 
 **References** | Pointer to [**[]AdvisoryCSAFReference**](AdvisoryCSAFReference.md) |  | [optional] 
-**Title** | Pointer to **string** | Aggregate severity is a vehicle that is provided by the document producer to convey the urgency and criticality with which the one or more vulnerabilities reported should be addressed. | [optional] 
+**Title** | Pointer to **string** |  | [optional] 
 **Tracking** | Pointer to [**AdvisoryTracking**](AdvisoryTracking.md) |  | [optional] 
 
 ## Methods
@@ -32,6 +33,31 @@ will change when the set of required properties is changed
 NewAdvisoryDocumentMetadataWithDefaults instantiates a new AdvisoryDocumentMetadata object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
+
+### GetAggregateSeverity
+
+`func (o *AdvisoryDocumentMetadata) GetAggregateSeverity() AdvisoryAggregateSeverity`
+
+GetAggregateSeverity returns the AggregateSeverity field if non-nil, zero value otherwise.
+
+### GetAggregateSeverityOk
+
+`func (o *AdvisoryDocumentMetadata) GetAggregateSeverityOk() (*AdvisoryAggregateSeverity, bool)`
+
+GetAggregateSeverityOk returns a tuple with the AggregateSeverity field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAggregateSeverity
+
+`func (o *AdvisoryDocumentMetadata) SetAggregateSeverity(v AdvisoryAggregateSeverity)`
+
+SetAggregateSeverity sets AggregateSeverity field to given value.
+
+### HasAggregateSeverity
+
+`func (o *AdvisoryDocumentMetadata) HasAggregateSeverity() bool`
+
+HasAggregateSeverity returns a boolean if a field has been set.
 
 ### GetCategory
 

@@ -39,6 +39,8 @@ type ApiVulnCheckCanary struct {
 	Payload *string `json:"payload,omitempty"`
 	PayloadTlsh *string `json:"payload_tlsh,omitempty"`
 	PayloadTooling []string `json:"payload_tooling,omitempty"`
+	// PreExploitationActivity is up to 10 of the attacking IP's most recent HTTP requests to the canary in the hour before this event, oldest first.
+	PreExploitationActivity []ApiPreExploitationRequest `json:"pre_exploitation_activity,omitempty"`
 	Severity *int32 `json:"severity,omitempty"`
 	Signature *string `json:"signature,omitempty"`
 	SignatureId *int32 `json:"signature_id,omitempty"`
@@ -616,6 +618,38 @@ func (o *ApiVulnCheckCanary) SetPayloadTooling(v []string) {
 	o.PayloadTooling = v
 }
 
+// GetPreExploitationActivity returns the PreExploitationActivity field value if set, zero value otherwise.
+func (o *ApiVulnCheckCanary) GetPreExploitationActivity() []ApiPreExploitationRequest {
+	if o == nil || IsNil(o.PreExploitationActivity) {
+		var ret []ApiPreExploitationRequest
+		return ret
+	}
+	return o.PreExploitationActivity
+}
+
+// GetPreExploitationActivityOk returns a tuple with the PreExploitationActivity field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApiVulnCheckCanary) GetPreExploitationActivityOk() ([]ApiPreExploitationRequest, bool) {
+	if o == nil || IsNil(o.PreExploitationActivity) {
+		return nil, false
+	}
+	return o.PreExploitationActivity, true
+}
+
+// HasPreExploitationActivity returns a boolean if a field has been set.
+func (o *ApiVulnCheckCanary) HasPreExploitationActivity() bool {
+	if o != nil && !IsNil(o.PreExploitationActivity) {
+		return true
+	}
+
+	return false
+}
+
+// SetPreExploitationActivity gets a reference to the given []ApiPreExploitationRequest and assigns it to the PreExploitationActivity field.
+func (o *ApiVulnCheckCanary) SetPreExploitationActivity(v []ApiPreExploitationRequest) {
+	o.PreExploitationActivity = v
+}
+
 // GetSeverity returns the Severity field value if set, zero value otherwise.
 func (o *ApiVulnCheckCanary) GetSeverity() int32 {
 	if o == nil || IsNil(o.Severity) {
@@ -1124,6 +1158,9 @@ func (o ApiVulnCheckCanary) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.PayloadTooling) {
 		toSerialize["payload_tooling"] = o.PayloadTooling
+	}
+	if !IsNil(o.PreExploitationActivity) {
+		toSerialize["pre_exploitation_activity"] = o.PreExploitationActivity
 	}
 	if !IsNil(o.Severity) {
 		toSerialize["severity"] = o.Severity

@@ -21,6 +21,8 @@ var _ MappedNullable = &AdvisoryCvrf{}
 // AdvisoryCvrf advisory.Cvrf
 type AdvisoryCvrf struct {
 	Cve []string `json:"cve,omitempty"`
+	DateAdded *string `json:"date_added,omitempty"`
+	UpdatedAt *string `json:"updated_at,omitempty"`
 }
 
 // NewAdvisoryCvrf instantiates a new AdvisoryCvrf object
@@ -72,6 +74,70 @@ func (o *AdvisoryCvrf) SetCve(v []string) {
 	o.Cve = v
 }
 
+// GetDateAdded returns the DateAdded field value if set, zero value otherwise.
+func (o *AdvisoryCvrf) GetDateAdded() string {
+	if o == nil || IsNil(o.DateAdded) {
+		var ret string
+		return ret
+	}
+	return *o.DateAdded
+}
+
+// GetDateAddedOk returns a tuple with the DateAdded field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdvisoryCvrf) GetDateAddedOk() (*string, bool) {
+	if o == nil || IsNil(o.DateAdded) {
+		return nil, false
+	}
+	return o.DateAdded, true
+}
+
+// HasDateAdded returns a boolean if a field has been set.
+func (o *AdvisoryCvrf) HasDateAdded() bool {
+	if o != nil && !IsNil(o.DateAdded) {
+		return true
+	}
+
+	return false
+}
+
+// SetDateAdded gets a reference to the given string and assigns it to the DateAdded field.
+func (o *AdvisoryCvrf) SetDateAdded(v string) {
+	o.DateAdded = &v
+}
+
+// GetUpdatedAt returns the UpdatedAt field value if set, zero value otherwise.
+func (o *AdvisoryCvrf) GetUpdatedAt() string {
+	if o == nil || IsNil(o.UpdatedAt) {
+		var ret string
+		return ret
+	}
+	return *o.UpdatedAt
+}
+
+// GetUpdatedAtOk returns a tuple with the UpdatedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdvisoryCvrf) GetUpdatedAtOk() (*string, bool) {
+	if o == nil || IsNil(o.UpdatedAt) {
+		return nil, false
+	}
+	return o.UpdatedAt, true
+}
+
+// HasUpdatedAt returns a boolean if a field has been set.
+func (o *AdvisoryCvrf) HasUpdatedAt() bool {
+	if o != nil && !IsNil(o.UpdatedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetUpdatedAt gets a reference to the given string and assigns it to the UpdatedAt field.
+func (o *AdvisoryCvrf) SetUpdatedAt(v string) {
+	o.UpdatedAt = &v
+}
+
 func (o AdvisoryCvrf) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -84,6 +150,12 @@ func (o AdvisoryCvrf) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.Cve) {
 		toSerialize["cve"] = o.Cve
+	}
+	if !IsNil(o.DateAdded) {
+		toSerialize["date_added"] = o.DateAdded
+	}
+	if !IsNil(o.UpdatedAt) {
+		toSerialize["updated_at"] = o.UpdatedAt
 	}
 	return toSerialize, nil
 }

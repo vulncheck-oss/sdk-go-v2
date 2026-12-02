@@ -21,6 +21,7 @@ Name | Type | Description | Notes
 **Payload** | Pointer to **string** |  | [optional] 
 **PayloadTlsh** | Pointer to **string** |  | [optional] 
 **PayloadTooling** | Pointer to **[]string** |  | [optional] 
+**PreExploitationActivity** | Pointer to [**[]ApiPreExploitationRequest**](ApiPreExploitationRequest.md) | PreExploitationActivity is up to 10 of the attacking IP&#39;s most recent HTTP requests to the canary in the hour before this event, oldest first. | [optional] 
 **Severity** | Pointer to **int32** |  | [optional] 
 **Signature** | Pointer to **string** |  | [optional] 
 **SignatureId** | Pointer to **int32** |  | [optional] 
@@ -479,6 +480,31 @@ SetPayloadTooling sets PayloadTooling field to given value.
 `func (o *ApiVulnCheckCanary) HasPayloadTooling() bool`
 
 HasPayloadTooling returns a boolean if a field has been set.
+
+### GetPreExploitationActivity
+
+`func (o *ApiVulnCheckCanary) GetPreExploitationActivity() []ApiPreExploitationRequest`
+
+GetPreExploitationActivity returns the PreExploitationActivity field if non-nil, zero value otherwise.
+
+### GetPreExploitationActivityOk
+
+`func (o *ApiVulnCheckCanary) GetPreExploitationActivityOk() (*[]ApiPreExploitationRequest, bool)`
+
+GetPreExploitationActivityOk returns a tuple with the PreExploitationActivity field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPreExploitationActivity
+
+`func (o *ApiVulnCheckCanary) SetPreExploitationActivity(v []ApiPreExploitationRequest)`
+
+SetPreExploitationActivity sets PreExploitationActivity field to given value.
+
+### HasPreExploitationActivity
+
+`func (o *ApiVulnCheckCanary) HasPreExploitationActivity() bool`
+
+HasPreExploitationActivity returns a boolean if a field has been set.
 
 ### GetSeverity
 

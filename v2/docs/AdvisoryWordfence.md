@@ -5,12 +5,17 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Affected** | Pointer to **[]string** |  | [optional] 
+**Credit** | Pointer to **[]string** | Credit lists the crediting researchers (0..n). Omitted when empty. | [optional] 
 **Cve** | Pointer to **[]string** |  | [optional] 
+**CvssRating** | Pointer to **string** | CVSSRating is the feed&#39;s textual severity (e.g. \&quot;High\&quot;). | [optional] 
 **CvssScore** | Pointer to **string** |  | [optional] 
 **CvssVector** | Pointer to **string** |  | [optional] 
+**Cwe** | Pointer to **string** | CWE is the feed&#39;s cwe.id (e.g. \&quot;CWE-22\&quot;). | [optional] 
 **DateAdded** | Pointer to **string** |  | [optional] 
 **Fixed** | Pointer to **[]string** |  | [optional] 
+**Id** | Pointer to **string** | ID is the feed&#39;s stable vulnerability id. UUID keys on it. | [optional] 
 **References** | Pointer to **[]string** |  | [optional] 
+**Software** | Pointer to [**[]AdvisoryWordfenceSoftware**](AdvisoryWordfenceSoftware.md) | Software carries the full per-product structure. Affected/Fixed are a flattened view of it; Software is the source of truth for multi-product records. | [optional] 
 **Summary** | Pointer to **string** |  | [optional] 
 **Title** | Pointer to **string** |  | [optional] 
 **UpdatedAt** | Pointer to **string** |  | [optional] 
@@ -60,6 +65,31 @@ SetAffected sets Affected field to given value.
 
 HasAffected returns a boolean if a field has been set.
 
+### GetCredit
+
+`func (o *AdvisoryWordfence) GetCredit() []string`
+
+GetCredit returns the Credit field if non-nil, zero value otherwise.
+
+### GetCreditOk
+
+`func (o *AdvisoryWordfence) GetCreditOk() (*[]string, bool)`
+
+GetCreditOk returns a tuple with the Credit field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCredit
+
+`func (o *AdvisoryWordfence) SetCredit(v []string)`
+
+SetCredit sets Credit field to given value.
+
+### HasCredit
+
+`func (o *AdvisoryWordfence) HasCredit() bool`
+
+HasCredit returns a boolean if a field has been set.
+
 ### GetCve
 
 `func (o *AdvisoryWordfence) GetCve() []string`
@@ -84,6 +114,31 @@ SetCve sets Cve field to given value.
 `func (o *AdvisoryWordfence) HasCve() bool`
 
 HasCve returns a boolean if a field has been set.
+
+### GetCvssRating
+
+`func (o *AdvisoryWordfence) GetCvssRating() string`
+
+GetCvssRating returns the CvssRating field if non-nil, zero value otherwise.
+
+### GetCvssRatingOk
+
+`func (o *AdvisoryWordfence) GetCvssRatingOk() (*string, bool)`
+
+GetCvssRatingOk returns a tuple with the CvssRating field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCvssRating
+
+`func (o *AdvisoryWordfence) SetCvssRating(v string)`
+
+SetCvssRating sets CvssRating field to given value.
+
+### HasCvssRating
+
+`func (o *AdvisoryWordfence) HasCvssRating() bool`
+
+HasCvssRating returns a boolean if a field has been set.
 
 ### GetCvssScore
 
@@ -135,6 +190,31 @@ SetCvssVector sets CvssVector field to given value.
 
 HasCvssVector returns a boolean if a field has been set.
 
+### GetCwe
+
+`func (o *AdvisoryWordfence) GetCwe() string`
+
+GetCwe returns the Cwe field if non-nil, zero value otherwise.
+
+### GetCweOk
+
+`func (o *AdvisoryWordfence) GetCweOk() (*string, bool)`
+
+GetCweOk returns a tuple with the Cwe field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCwe
+
+`func (o *AdvisoryWordfence) SetCwe(v string)`
+
+SetCwe sets Cwe field to given value.
+
+### HasCwe
+
+`func (o *AdvisoryWordfence) HasCwe() bool`
+
+HasCwe returns a boolean if a field has been set.
+
 ### GetDateAdded
 
 `func (o *AdvisoryWordfence) GetDateAdded() string`
@@ -185,6 +265,31 @@ SetFixed sets Fixed field to given value.
 
 HasFixed returns a boolean if a field has been set.
 
+### GetId
+
+`func (o *AdvisoryWordfence) GetId() string`
+
+GetId returns the Id field if non-nil, zero value otherwise.
+
+### GetIdOk
+
+`func (o *AdvisoryWordfence) GetIdOk() (*string, bool)`
+
+GetIdOk returns a tuple with the Id field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetId
+
+`func (o *AdvisoryWordfence) SetId(v string)`
+
+SetId sets Id field to given value.
+
+### HasId
+
+`func (o *AdvisoryWordfence) HasId() bool`
+
+HasId returns a boolean if a field has been set.
+
 ### GetReferences
 
 `func (o *AdvisoryWordfence) GetReferences() []string`
@@ -209,6 +314,31 @@ SetReferences sets References field to given value.
 `func (o *AdvisoryWordfence) HasReferences() bool`
 
 HasReferences returns a boolean if a field has been set.
+
+### GetSoftware
+
+`func (o *AdvisoryWordfence) GetSoftware() []AdvisoryWordfenceSoftware`
+
+GetSoftware returns the Software field if non-nil, zero value otherwise.
+
+### GetSoftwareOk
+
+`func (o *AdvisoryWordfence) GetSoftwareOk() (*[]AdvisoryWordfenceSoftware, bool)`
+
+GetSoftwareOk returns a tuple with the Software field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSoftware
+
+`func (o *AdvisoryWordfence) SetSoftware(v []AdvisoryWordfenceSoftware)`
+
+SetSoftware sets Software field to given value.
+
+### HasSoftware
+
+`func (o *AdvisoryWordfence) HasSoftware() bool`
+
+HasSoftware returns a boolean if a field has been set.
 
 ### GetSummary
 

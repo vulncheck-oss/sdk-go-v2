@@ -1197,6 +1197,7 @@ paths:
           - voidsec
           - vulncheck
           - vulncheck-attacker-infrastructure
+          - vulncheck-c2
           - vulncheck-canaries
           - vulncheck-canaries-10d
           - vulncheck-canaries-30d
@@ -115632,6 +115633,221 @@ paths:
       summary: Return vulnerability data stored in index "vulncheck-attacker-infrastructure"
       tags:
       - indices
+  /v3/index/vulncheck-c2:
+    get:
+      description: |
+        ### Overview
+        This endpoint allows you to retrieve a paginated list of all documents from the vulncheck-c2 index. \
+        By default, a maximum of 100 documents are shown per page.
+
+        **Index Description:** VulnCheck C2 Intelligence
+
+        ### Paging Over Large Data (cursor)
+        In order to allow users to iterate over large index datasets, this endpoint provides a server-side
+        "cursor" mechanism. To use the cursor, first call `GET /index/vulncheck-c2?start_cursor`, the response will
+        have a `next_cursor` id that clients will need to pass as a query parameter to the next request like
+        `GET /index/vulncheck-c2?cursor=<next_cursor_id>`
+      operationId: index_vulncheck-c2_get
+      parameters:
+      - description: set the page number of the response
+        explode: true
+        in: query
+        name: page
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: limit the number of findings in the response
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          type: integer
+        style: form
+      - description: continue server-side paging using a cursor id
+        explode: true
+        in: query
+        name: cursor
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: request server-side paging
+        explode: true
+        in: query
+        name: start_cursor
+        required: false
+        schema:
+          enum:
+          - "true"
+          type: string
+        style: form
+      - description: direction of the sort
+        explode: true
+        in: query
+        name: order
+        required: false
+        schema:
+          enum:
+          - asc
+          - desc
+          type: string
+        style: form
+      - description: field by which to sort the results
+        explode: true
+        in: query
+        name: sort
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify one or more IPv4 or IPv6 addresses (comma-delimited)
+        explode: true
+        in: query
+        name: ip
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Match a string in the hostname
+        explode: true
+        in: query
+        name: hostname
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Port number
+        explode: true
+        in: query
+        name: port
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Autonomous system number
+        explode: true
+        in: query
+        name: asn
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Country name ISO-3166?? format
+        explode: true
+        in: query
+        name: country
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Country code in ISO-3166?? format
+        explode: true
+        in: query
+        name: country_code
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Match one or more classification values
+        explode: true
+        in: query
+        name: classifications
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Match one or more source values
+        explode: true
+        in: query
+        name: source
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an exact published date to filter with.
+        explode: true
+        in: query
+        name: date
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a starting 'updated-at' date to filter with.
+        explode: true
+        in: query
+        name: updatedAtStartDate
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an ending 'updated-at' date to filter with.
+        explode: true
+        in: query
+        name: updatedAtEndDate
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a starting last modified date to filter with.
+        explode: true
+        in: query
+        name: lastModStartDate
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an ending last modified date to filter with.
+        explode: true
+        in: query
+        name: lastModEndDate
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify a starting published date to filter with.
+        explode: true
+        in: query
+        name: pubStartDate
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: Specify an ending published date to filter with.
+        explode: true
+        in: query
+        name: pubEndDate
+        required: false
+        schema:
+          type: string
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/render.ResponseWithMetadata-array_api_AttackerInfrastructure-paginate_Pagination'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                type: string
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                type: string
+          description: Internal Server Error
+      security:
+      - Bearer: []
+      servers:
+      - url: https://api.vulncheck.com
+      summary: Return vulnerability data stored in index "vulncheck-c2"
+      tags:
+      - indices
   /v3/index/vulncheck-canaries:
     get:
       description: |
@@ -126371,6 +126587,18 @@ components:
             type: string
           type: array
           uniqueItems: false
+    advisory.AggregateSeverity:
+      description: |-
+        Aggregate severity is a vehicle that is provided by the document producer to convey the urgency and
+        criticality with which the one or more vulnerabilities reported should be addressed.
+      example:
+        namespace: namespace
+        text: text
+      properties:
+        namespace:
+          type: string
+        text:
+          type: string
     advisory.AlephResearch:
       description: advisory.AlephResearch
       example:
@@ -126526,6 +126754,7 @@ components:
         issued_date:
           $date: 6
         solution: solution
+        updated_at: updated_at
         rights: rights
         update_url: update_url
         id:
@@ -126577,6 +126806,8 @@ components:
         type:
           type: string
         update_url:
+          type: string
+        updated_at:
           type: string
         updated_date:
           $ref: '#/components/schemas/advisory.AlmaDate'
@@ -130269,6 +130500,9 @@ components:
             text: text
             category: category
             title: title
+          aggregate_severity:
+            namespace: namespace
+            text: text
           references:
           - summary: summary
             category: category
@@ -130434,6 +130668,7 @@ components:
             - group_ids
             details: details
             category: category
+            url: url
           - date: date
             entitlements:
             - entitlements
@@ -130449,6 +130684,7 @@ components:
             - group_ids
             details: details
             category: category
+            url: url
           flags:
           - date: date
             product_ids:
@@ -130592,6 +130828,7 @@ components:
             - group_ids
             details: details
             category: category
+            url: url
           - date: date
             entitlements:
             - entitlements
@@ -130607,6 +130844,7 @@ components:
             - group_ids
             details: details
             category: category
+            url: url
           flags:
           - date: date
             product_ids:
@@ -130875,6 +131113,7 @@ components:
           - group_ids
           details: details
           category: category
+          url: url
         - date: date
           entitlements:
           - entitlements
@@ -130890,6 +131129,7 @@ components:
           - group_ids
           details: details
           category: category
+          url: url
         flags:
         - date: date
           product_ids:
@@ -136868,6 +137108,9 @@ components:
               text: text
               category: category
               title: title
+            aggregate_severity:
+              namespace: namespace
+              text: text
             references:
             - summary: summary
               category: category
@@ -137033,6 +137276,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -137048,6 +137292,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             flags:
             - date: date
               product_ids:
@@ -137191,6 +137436,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -137206,6 +137452,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             flags:
             - date: date
               product_ids:
@@ -138317,15 +138564,21 @@ components:
     advisory.Cvrf:
       description: advisory.Cvrf
       example:
+        date_added: date_added
         cve:
         - cve
         - cve
+        updated_at: updated_at
       properties:
         cve:
           items:
             type: string
           type: array
           uniqueItems: false
+        date_added:
+          type: string
+        updated_at:
+          type: string
     advisory.CvsssV2_3:
       description: advisory.CvsssV2_3
       example:
@@ -138984,6 +139237,9 @@ components:
           text: text
           category: category
           title: title
+        aggregate_severity:
+          namespace: namespace
+          text: text
         references:
         - summary: summary
           category: category
@@ -139015,6 +139271,8 @@ components:
           version: version
           status: status
       properties:
+        aggregate_severity:
+          $ref: '#/components/schemas/advisory.AggregateSeverity'
         category:
           type: string
         csaf_version:
@@ -139038,9 +139296,6 @@ components:
           type: array
           uniqueItems: false
         title:
-          description: |-
-            Aggregate severity is a vehicle that is provided by the document producer to convey the urgency and
-            criticality with which the one or more vulnerabilities reported should be addressed.
           type: string
         tracking:
           $ref: '#/components/schemas/advisory.Tracking'
@@ -148617,6 +148872,9 @@ components:
               text: text
               category: category
               title: title
+            aggregate_severity:
+              namespace: namespace
+              text: text
             references:
             - summary: summary
               category: category
@@ -148782,6 +149040,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -148797,6 +149056,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             flags:
             - date: date
               product_ids:
@@ -148940,6 +149200,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -148955,6 +149216,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             flags:
             - date: date
               product_ids:
@@ -154402,6 +154664,9 @@ components:
               text: text
               category: category
               title: title
+            aggregate_severity:
+              namespace: namespace
+              text: text
             references:
             - summary: summary
               category: category
@@ -154567,6 +154832,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -154582,6 +154848,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             flags:
             - date: date
               product_ids:
@@ -154725,6 +154992,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -154740,6 +155008,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             flags:
             - date: date
               product_ids:
@@ -154835,6 +155104,9 @@ components:
               text: text
               category: category
               title: title
+            aggregate_severity:
+              namespace: namespace
+              text: text
             references:
             - summary: summary
               category: category
@@ -155000,6 +155272,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -155015,6 +155288,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             flags:
             - date: date
               product_ids:
@@ -155158,6 +155432,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -155173,6 +155448,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             flags:
             - date: date
               product_ids:
@@ -156332,6 +156608,9 @@ components:
               text: text
               category: category
               title: title
+            aggregate_severity:
+              namespace: namespace
+              text: text
             references:
             - summary: summary
               category: category
@@ -156537,6 +156816,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -156552,6 +156832,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             ids:
             - system_name: system_name
               text: text
@@ -156713,6 +156994,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -156728,6 +157010,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             ids:
             - system_name: system_name
               text: text
@@ -156794,6 +157077,9 @@ components:
           text: text
           category: category
           title: title
+        aggregate_severity:
+          namespace: namespace
+          text: text
         references:
         - summary: summary
           category: category
@@ -156827,6 +157113,8 @@ components:
           version: version
           status: status
       properties:
+        aggregate_severity:
+          $ref: '#/components/schemas/advisory.AggregateSeverity'
         category:
           type: string
         csaf_version:
@@ -156849,9 +157137,6 @@ components:
           type: array
           uniqueItems: false
         title:
-          description: |-
-            Aggregate severity is a vehicle that is provided by the document producer to convey the urgency and
-            criticality with which the one or more vulnerabilities reported should be addressed.
           type: string
         tracking:
           $ref: '#/components/schemas/advisory.Tracking'
@@ -156879,6 +157164,9 @@ components:
             text: text
             category: category
             title: title
+          aggregate_severity:
+            namespace: namespace
+            text: text
           references:
           - summary: summary
             category: category
@@ -157084,6 +157372,7 @@ components:
             - group_ids
             details: details
             category: category
+            url: url
           - date: date
             entitlements:
             - entitlements
@@ -157099,6 +157388,7 @@ components:
             - group_ids
             details: details
             category: category
+            url: url
           ids:
           - system_name: system_name
             text: text
@@ -157260,6 +157550,7 @@ components:
             - group_ids
             details: details
             category: category
+            url: url
           - date: date
             entitlements:
             - entitlements
@@ -157275,6 +157566,7 @@ components:
             - group_ids
             details: details
             category: category
+            url: url
           ids:
           - system_name: system_name
             text: text
@@ -157456,6 +157748,7 @@ components:
           - group_ids
           details: details
           category: category
+          url: url
         - date: date
           entitlements:
           - entitlements
@@ -157471,6 +157764,7 @@ components:
           - group_ids
           details: details
           category: category
+          url: url
         ids:
         - system_name: system_name
           text: text
@@ -158409,6 +158703,9 @@ components:
               text: text
               category: category
               title: title
+            aggregate_severity:
+              namespace: namespace
+              text: text
             references:
             - summary: summary
               category: category
@@ -158574,6 +158871,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -158589,6 +158887,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             flags:
             - date: date
               product_ids:
@@ -158732,6 +159031,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -158747,6 +159047,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             flags:
             - date: date
               product_ids:
@@ -160839,6 +161140,7 @@ components:
         - group_ids
         details: details
         category: category
+        url: url
       properties:
         category:
           type: string
@@ -160863,6 +161165,8 @@ components:
           uniqueItems: false
         restart_required:
           $ref: '#/components/schemas/advisory.RestartData'
+        url:
+          type: string
     advisory.Renesas:
       description: advisory.Renesas
       example:
@@ -160990,6 +161294,9 @@ components:
               text: text
               category: category
               title: title
+            aggregate_severity:
+              namespace: namespace
+              text: text
             references:
             - summary: summary
               category: category
@@ -161155,6 +161462,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -161170,6 +161478,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             flags:
             - date: date
               product_ids:
@@ -161313,6 +161622,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -161328,6 +161638,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             flags:
             - date: date
               product_ids:
@@ -166394,6 +166705,9 @@ components:
               text: text
               category: category
               title: title
+            aggregate_severity:
+              namespace: namespace
+              text: text
             references:
             - summary: summary
               category: category
@@ -166559,6 +166873,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -166574,6 +166889,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             flags:
             - date: date
               product_ids:
@@ -166717,6 +167033,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             - date: date
               entitlements:
               - entitlements
@@ -166732,6 +167049,7 @@ components:
               - group_ids
               details: details
               category: category
+              url: url
             flags:
             - date: date
               product_ids:
@@ -171531,38 +171849,96 @@ components:
       description: advisory.Wordfence
       example:
         summary: summary
-        date_added: date_added
-        cve:
-        - cve
-        - cve
         cvss_score: cvss_score
         references:
         - references
         - references
-        updated_at: updated_at
-        cvss_vector: cvss_vector
-        fixed:
-        - fixed
-        - fixed
+        software:
+        - remediation: remediation
+          patched: true
+          affected_versions:
+          - from_inclusive: true
+            label: label
+            from_version: from_version
+            to_version: to_version
+            to_inclusive: true
+          - from_inclusive: true
+            label: label
+            from_version: from_version
+            to_version: to_version
+            to_inclusive: true
+          name: name
+          patched_versions:
+          - patched_versions
+          - patched_versions
+          type: type
+          slug: slug
+        - remediation: remediation
+          patched: true
+          affected_versions:
+          - from_inclusive: true
+            label: label
+            from_version: from_version
+            to_version: to_version
+            to_inclusive: true
+          - from_inclusive: true
+            label: label
+            from_version: from_version
+            to_version: to_version
+            to_inclusive: true
+          name: name
+          patched_versions:
+          - patched_versions
+          - patched_versions
+          type: type
+          slug: slug
         title: title
         affected:
         - affected
         - affected
         url: url
+        cwe: cwe
+        date_added: date_added
+        cve:
+        - cve
+        - cve
+        updated_at: updated_at
+        cvss_vector: cvss_vector
+        fixed:
+        - fixed
+        - fixed
+        id: id
+        credit:
+        - credit
+        - credit
+        cvss_rating: cvss_rating
       properties:
         affected:
           items:
             type: string
           type: array
           uniqueItems: false
+        credit:
+          description: Credit lists the crediting researchers (0..n). Omitted when
+            empty.
+          items:
+            type: string
+          type: array
+          uniqueItems: false
         cve:
           items:
             type: string
           type: array
           uniqueItems: false
+        cvss_rating:
+          description: CVSSRating is the feed's textual severity (e.g. "High").
+          type: string
         cvss_score:
           type: string
         cvss_vector:
+          type: string
+        cwe:
+          description: CWE is the feed's cwe.id (e.g. "CWE-22").
           type: string
         date_added:
           type: string
@@ -171571,9 +171947,21 @@ components:
             type: string
           type: array
           uniqueItems: false
+        id:
+          description: ID is the feed's stable vulnerability id. UUID keys on it.
+          type: string
         references:
           items:
             type: string
+          type: array
+          uniqueItems: false
+        software:
+          description: |-
+            Software carries the full per-product structure. Affected/Fixed are a
+            flattened view of it; Software is the source of truth for multi-product
+            records.
+          items:
+            $ref: '#/components/schemas/advisory.WordfenceSoftware'
           type: array
           uniqueItems: false
         summary:
@@ -171583,6 +171971,70 @@ components:
         updated_at:
           type: string
         url:
+          type: string
+    advisory.WordfenceSoftware:
+      description: advisory.WordfenceSoftware
+      example:
+        remediation: remediation
+        patched: true
+        affected_versions:
+        - from_inclusive: true
+          label: label
+          from_version: from_version
+          to_version: to_version
+          to_inclusive: true
+        - from_inclusive: true
+          label: label
+          from_version: from_version
+          to_version: to_version
+          to_inclusive: true
+        name: name
+        patched_versions:
+        - patched_versions
+        - patched_versions
+        type: type
+        slug: slug
+      properties:
+        affected_versions:
+          items:
+            $ref: '#/components/schemas/advisory.WordfenceVersionRange'
+          type: array
+          uniqueItems: false
+        name:
+          type: string
+        patched:
+          type: boolean
+        patched_versions:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
+        remediation:
+          type: string
+        slug:
+          type: string
+        type:
+          description: plugin | theme | core
+          type: string
+    advisory.WordfenceVersionRange:
+      description: advisory.WordfenceVersionRange
+      example:
+        from_inclusive: true
+        label: label
+        from_version: from_version
+        to_version: to_version
+        to_inclusive: true
+      properties:
+        from_inclusive:
+          type: boolean
+        from_version:
+          type: string
+        label:
+          description: "feed's range key, e.g. \"[*, 0.9.138)\""
+          type: string
+        to_inclusive:
+          type: boolean
+        to_version:
           type: string
     advisory.XDB:
       description: advisory.XDB
@@ -178262,6 +178714,37 @@ components:
           type: string
         version:
           type: string
+    api.PreExploitationRequest:
+      description: api.PreExploitationRequest
+      example:
+        src_ip: src_ip
+        path: path
+        method: method
+        query: query
+        count: 1
+        status: 5
+        timestamp: timestamp
+      properties:
+        count:
+          type: integer
+        method:
+          type: string
+        path:
+          type: string
+        query:
+          description: "Query is the raw query string, without the leading \"?\"."
+          type: string
+        src_ip:
+          type: string
+        status:
+          description: "Status is the HTTP response status, omitted when no response\
+            \ was observed."
+          type: integer
+        timestamp:
+          description: |-
+            Timestamp is when the request was last seen, as observed by the sensor
+            (e.g. 2026-11-13T18:45:24.057443+0000).
+          type: string
     api.Reference:
       description: api.Reference
       example:
@@ -178560,9 +179043,9 @@ components:
         src_as_name: src_as_name
         canary_vendor: canary_vendor
         signature: signature
-        src_ip_freq_3d_canary: 2
+        src_ip_freq_3d_canary: 9
         src_ip: src_ip
-        signature_id: 5
+        signature_id: 2
         cve: cve
         payload: payload
         canary_id: canary_id
@@ -178574,7 +179057,7 @@ components:
           count: 6
         timestamp: timestamp
         dst_country: dst_country
-        severity: 1
+        severity: 5
         attacker_infrastructure_frequency_3d:
         - src: src
           count: 6
@@ -178589,15 +179072,30 @@ components:
         src_ip_type_findings:
         - src_ip_type_findings
         - src_ip_type_findings
-        src_ip_freq_3d: 5
+        src_ip_freq_3d: 7
         client_fingerprints:
           hassh: hassh
           ja4: ja4
           ja3: ja3
+        pre_exploitation_activity:
+        - src_ip: src_ip
+          path: path
+          method: method
+          query: query
+          count: 1
+          status: 5
+          timestamp: timestamp
+        - src_ip: src_ip
+          path: path
+          method: method
+          query: query
+          count: 1
+          status: 5
+          timestamp: timestamp
         attacker_infrastructure:
         - attacker_infrastructure
         - attacker_infrastructure
-        src_port: 7
+        src_port: 3
         event_id: event_id
         src_as_domain: src_as_domain
         src_asn: src_asn
@@ -178668,6 +179166,14 @@ components:
         payload_tooling:
           items:
             type: string
+          type: array
+          uniqueItems: false
+        pre_exploitation_activity:
+          description: |-
+            PreExploitationActivity is up to 10 of the attacking IP's most recent HTTP requests to
+            the canary in the hour before this event, oldest first.
+          items:
+            $ref: '#/components/schemas/api.PreExploitationRequest'
           type: array
           uniqueItems: false
         severity:
@@ -183012,6 +183518,7 @@ components:
           issued_date:
             $date: 6
           solution: solution
+          updated_at: updated_at
           rights: rights
           update_url: update_url
           id:
@@ -183069,6 +183576,7 @@ components:
           issued_date:
             $date: 6
           solution: solution
+          updated_at: updated_at
           rights: rights
           update_url: update_url
           id:
@@ -193744,6 +194252,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -193909,6 +194420,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -193924,6 +194436,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -194067,6 +194580,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -194082,6 +194596,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -194152,6 +194667,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -194317,6 +194835,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -194332,6 +194851,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -194475,6 +194995,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -194490,6 +195011,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -196176,12 +196698,16 @@ components:
       description: render.ResponseWithMetadata-array_advisory_Cvrf-paginate_Pagination
       example:
         data:
-        - cve:
+        - date_added: date_added
+          cve:
           - cve
           - cve
-        - cve:
+          updated_at: updated_at
+        - date_added: date_added
+          cve:
           - cve
           - cve
+          updated_at: updated_at
         _meta:
           cursor: cursor
           next_cursor: next_cursor
@@ -207606,6 +208132,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -207771,6 +208300,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -207786,6 +208316,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -207929,6 +208460,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -207944,6 +208476,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -208009,6 +208542,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -208174,6 +208710,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -208189,6 +208726,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -208332,6 +208870,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -208347,6 +208886,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -215930,6 +216470,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -216095,6 +216638,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -216110,6 +216654,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -216253,6 +216798,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -216268,6 +216814,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -216337,6 +216884,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -216502,6 +217052,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -216517,6 +217068,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -216660,6 +217212,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -216675,6 +217228,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -216799,6 +217353,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -216964,6 +217521,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -216979,6 +217537,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -217122,6 +217681,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -217137,6 +217697,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -217205,6 +217766,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -217370,6 +217934,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -217385,6 +217950,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -217528,6 +218094,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -217543,6 +218110,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -219321,6 +219889,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -219526,6 +220097,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -219541,6 +220113,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               ids:
               - system_name: system_name
                 text: text
@@ -219702,6 +220275,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -219717,6 +220291,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               ids:
               - system_name: system_name
                 text: text
@@ -219758,6 +220333,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -219963,6 +220541,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -219978,6 +220557,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               ids:
               - system_name: system_name
                 text: text
@@ -220139,6 +220719,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -220154,6 +220735,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               ids:
               - system_name: system_name
                 text: text
@@ -221562,6 +222144,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -221727,6 +222312,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -221742,6 +222328,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -221885,6 +222472,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -221900,6 +222488,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -221963,6 +222552,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -222128,6 +222720,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -222143,6 +222736,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -222286,6 +222880,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -222301,6 +222896,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -225099,6 +225695,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -225264,6 +225863,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -225279,6 +225879,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -225422,6 +226023,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -225437,6 +226039,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -225501,6 +226104,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -225666,6 +226272,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -225681,6 +226288,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -225824,6 +226432,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -225839,6 +226448,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -233164,6 +233774,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -233329,6 +233942,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -233344,6 +233958,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -233487,6 +234102,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -233502,6 +234118,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -233573,6 +234190,9 @@ components:
                 text: text
                 category: category
                 title: title
+              aggregate_severity:
+                namespace: namespace
+                text: text
               references:
               - summary: summary
                 category: category
@@ -233738,6 +234358,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -233753,6 +234374,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -233896,6 +234518,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               - date: date
                 entitlements:
                 - entitlements
@@ -233911,6 +234534,7 @@ components:
                 - group_ids
                 details: details
                 category: category
+                url: url
               flags:
               - date: date
                 product_ids:
@@ -240317,43 +240941,133 @@ components:
       example:
         data:
         - summary: summary
-          date_added: date_added
-          cve:
-          - cve
-          - cve
           cvss_score: cvss_score
           references:
           - references
           - references
-          updated_at: updated_at
-          cvss_vector: cvss_vector
-          fixed:
-          - fixed
-          - fixed
+          software:
+          - remediation: remediation
+            patched: true
+            affected_versions:
+            - from_inclusive: true
+              label: label
+              from_version: from_version
+              to_version: to_version
+              to_inclusive: true
+            - from_inclusive: true
+              label: label
+              from_version: from_version
+              to_version: to_version
+              to_inclusive: true
+            name: name
+            patched_versions:
+            - patched_versions
+            - patched_versions
+            type: type
+            slug: slug
+          - remediation: remediation
+            patched: true
+            affected_versions:
+            - from_inclusive: true
+              label: label
+              from_version: from_version
+              to_version: to_version
+              to_inclusive: true
+            - from_inclusive: true
+              label: label
+              from_version: from_version
+              to_version: to_version
+              to_inclusive: true
+            name: name
+            patched_versions:
+            - patched_versions
+            - patched_versions
+            type: type
+            slug: slug
           title: title
           affected:
           - affected
           - affected
           url: url
+          cwe: cwe
+          date_added: date_added
+          cve:
+          - cve
+          - cve
+          updated_at: updated_at
+          cvss_vector: cvss_vector
+          fixed:
+          - fixed
+          - fixed
+          id: id
+          credit:
+          - credit
+          - credit
+          cvss_rating: cvss_rating
         - summary: summary
-          date_added: date_added
-          cve:
-          - cve
-          - cve
           cvss_score: cvss_score
           references:
           - references
           - references
-          updated_at: updated_at
-          cvss_vector: cvss_vector
-          fixed:
-          - fixed
-          - fixed
+          software:
+          - remediation: remediation
+            patched: true
+            affected_versions:
+            - from_inclusive: true
+              label: label
+              from_version: from_version
+              to_version: to_version
+              to_inclusive: true
+            - from_inclusive: true
+              label: label
+              from_version: from_version
+              to_version: to_version
+              to_inclusive: true
+            name: name
+            patched_versions:
+            - patched_versions
+            - patched_versions
+            type: type
+            slug: slug
+          - remediation: remediation
+            patched: true
+            affected_versions:
+            - from_inclusive: true
+              label: label
+              from_version: from_version
+              to_version: to_version
+              to_inclusive: true
+            - from_inclusive: true
+              label: label
+              from_version: from_version
+              to_version: to_version
+              to_inclusive: true
+            name: name
+            patched_versions:
+            - patched_versions
+            - patched_versions
+            type: type
+            slug: slug
           title: title
           affected:
           - affected
           - affected
           url: url
+          cwe: cwe
+          date_added: date_added
+          cve:
+          - cve
+          - cve
+          updated_at: updated_at
+          cvss_vector: cvss_vector
+          fixed:
+          - fixed
+          - fixed
+          id: id
+          credit:
+          - credit
+          - credit
+          cvss_rating: cvss_rating
         _meta:
           cursor: cursor
           next_cursor: next_cursor
@@ -247435,9 +248149,9 @@ components:
           src_as_name: src_as_name
           canary_vendor: canary_vendor
           signature: signature
-          src_ip_freq_3d_canary: 2
+          src_ip_freq_3d_canary: 9
           src_ip: src_ip
-          signature_id: 5
+          signature_id: 2
           cve: cve
           payload: payload
           canary_id: canary_id
@@ -247449,7 +248163,7 @@ components:
             count: 6
           timestamp: timestamp
           dst_country: dst_country
-          severity: 1
+          severity: 5
           attacker_infrastructure_frequency_3d:
           - src: src
             count: 6
@@ -247464,15 +248178,30 @@ components:
           src_ip_type_findings:
           - src_ip_type_findings
           - src_ip_type_findings
-          src_ip_freq_3d: 5
+          src_ip_freq_3d: 7
           client_fingerprints:
             hassh: hassh
             ja4: ja4
             ja3: ja3
+          pre_exploitation_activity:
+          - src_ip: src_ip
+            path: path
+            method: method
+            query: query
+            count: 1
+            status: 5
+            timestamp: timestamp
+          - src_ip: src_ip
+            path: path
+            method: method
+            query: query
+            count: 1
+            status: 5
+            timestamp: timestamp
           attacker_infrastructure:
           - attacker_infrastructure
           - attacker_infrastructure
-          src_port: 7
+          src_port: 3
           event_id: event_id
           src_as_domain: src_as_domain
           src_asn: src_asn
@@ -247494,9 +248223,9 @@ components:
           src_as_name: src_as_name
           canary_vendor: canary_vendor
           signature: signature
-          src_ip_freq_3d_canary: 2
+          src_ip_freq_3d_canary: 9
           src_ip: src_ip
-          signature_id: 5
+          signature_id: 2
           cve: cve
           payload: payload
           canary_id: canary_id
@@ -247508,7 +248237,7 @@ components:
             count: 6
           timestamp: timestamp
           dst_country: dst_country
-          severity: 1
+          severity: 5
           attacker_infrastructure_frequency_3d:
           - src: src
             count: 6
@@ -247523,15 +248252,30 @@ components:
           src_ip_type_findings:
           - src_ip_type_findings
           - src_ip_type_findings
-          src_ip_freq_3d: 5
+          src_ip_freq_3d: 7
           client_fingerprints:
             hassh: hassh
             ja4: ja4
             ja3: ja3
+          pre_exploitation_activity:
+          - src_ip: src_ip
+            path: path
+            method: method
+            query: query
+            count: 1
+            status: 5
+            timestamp: timestamp
+          - src_ip: src_ip
+            path: path
+            method: method
+            query: query
+            count: 1
+            status: 5
+            timestamp: timestamp
           attacker_infrastructure:
           - attacker_infrastructure
           - attacker_infrastructure
-          src_port: 7
+          src_port: 3
           event_id: event_id
           src_as_domain: src_as_domain
           src_asn: src_asn

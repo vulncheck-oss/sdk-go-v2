@@ -20,6 +20,7 @@ var _ MappedNullable = &AdvisoryDocumentMetadata{}
 
 // AdvisoryDocumentMetadata Document contains metadata about the CSAF document itself.  https://docs.oasis-open.org/csaf/csaf/v2.0/os/csaf-v2.0-os.html#321-document-property
 type AdvisoryDocumentMetadata struct {
+	AggregateSeverity *AdvisoryAggregateSeverity `json:"aggregate_severity,omitempty"`
 	Category *string `json:"category,omitempty"`
 	CsafVersion *string `json:"csaf_version,omitempty"`
 	// advisory.CSAFDistribution
@@ -29,7 +30,6 @@ type AdvisoryDocumentMetadata struct {
 	Notes []AdvisoryCSAFNote `json:"notes,omitempty"`
 	Publisher *AdvisoryPublisher `json:"publisher,omitempty"`
 	References []AdvisoryCSAFReference `json:"references,omitempty"`
-	// Aggregate severity is a vehicle that is provided by the document producer to convey the urgency and criticality with which the one or more vulnerabilities reported should be addressed.
 	Title *string `json:"title,omitempty"`
 	Tracking *AdvisoryTracking `json:"tracking,omitempty"`
 }
@@ -49,6 +49,38 @@ func NewAdvisoryDocumentMetadata() *AdvisoryDocumentMetadata {
 func NewAdvisoryDocumentMetadataWithDefaults() *AdvisoryDocumentMetadata {
 	this := AdvisoryDocumentMetadata{}
 	return &this
+}
+
+// GetAggregateSeverity returns the AggregateSeverity field value if set, zero value otherwise.
+func (o *AdvisoryDocumentMetadata) GetAggregateSeverity() AdvisoryAggregateSeverity {
+	if o == nil || IsNil(o.AggregateSeverity) {
+		var ret AdvisoryAggregateSeverity
+		return ret
+	}
+	return *o.AggregateSeverity
+}
+
+// GetAggregateSeverityOk returns a tuple with the AggregateSeverity field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdvisoryDocumentMetadata) GetAggregateSeverityOk() (*AdvisoryAggregateSeverity, bool) {
+	if o == nil || IsNil(o.AggregateSeverity) {
+		return nil, false
+	}
+	return o.AggregateSeverity, true
+}
+
+// HasAggregateSeverity returns a boolean if a field has been set.
+func (o *AdvisoryDocumentMetadata) HasAggregateSeverity() bool {
+	if o != nil && !IsNil(o.AggregateSeverity) {
+		return true
+	}
+
+	return false
+}
+
+// SetAggregateSeverity gets a reference to the given AdvisoryAggregateSeverity and assigns it to the AggregateSeverity field.
+func (o *AdvisoryDocumentMetadata) SetAggregateSeverity(v AdvisoryAggregateSeverity) {
+	o.AggregateSeverity = &v
 }
 
 // GetCategory returns the Category field value if set, zero value otherwise.
@@ -349,6 +381,9 @@ func (o AdvisoryDocumentMetadata) MarshalJSON() ([]byte, error) {
 
 func (o AdvisoryDocumentMetadata) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.AggregateSeverity) {
+		toSerialize["aggregate_severity"] = o.AggregateSeverity
+	}
 	if !IsNil(o.Category) {
 		toSerialize["category"] = o.Category
 	}

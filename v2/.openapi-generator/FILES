@@ -41,6 +41,7 @@ docs/AdvisoryAffectedFile.md
 docs/AdvisoryAffectedProduct.md
 docs/AdvisoryAffectedRel.md
 docs/AdvisoryAffectedUbuntuPackage.md
+docs/AdvisoryAggregateSeverity.md
 docs/AdvisoryAlephResearch.md
 docs/AdvisoryAlibaba.md
 docs/AdvisoryAlmaDate.md
@@ -767,6 +768,8 @@ docs/AdvisoryWolfi.md
 docs/AdvisoryWolfiPackage.md
 docs/AdvisoryWolfiSecFix.md
 docs/AdvisoryWordfence.md
+docs/AdvisoryWordfenceSoftware.md
+docs/AdvisoryWordfenceVersionRange.md
 docs/AdvisoryXDB.md
 docs/AdvisoryXen.md
 docs/AdvisoryXerox.md
@@ -865,6 +868,7 @@ docs/ApiOSSPackageHashInfo.md
 docs/ApiOSSPackageResearchAttributes.md
 docs/ApiOSSPackageVulnerability.md
 docs/ApiPackage.md
+docs/ApiPreExploitationRequest.md
 docs/ApiReference.md
 docs/ApiRelatedAttackPattern.md
 docs/ApiSSVC.md
@@ -1440,6 +1444,7 @@ model_advisory_affected_file.go
 model_advisory_affected_product.go
 model_advisory_affected_rel.go
 model_advisory_affected_ubuntu_package.go
+model_advisory_aggregate_severity.go
 model_advisory_aix_.go
 model_advisory_aleph_research.go
 model_advisory_alibaba.go
@@ -2172,6 +2177,8 @@ model_advisory_wolfi.go
 model_advisory_wolfi_package.go
 model_advisory_wolfi_sec_fix.go
 model_advisory_wordfence.go
+model_advisory_wordfence_software.go
+model_advisory_wordfence_version_range.go
 model_advisory_wrt.go
 model_advisory_xdb.go
 model_advisory_xen.go
@@ -2271,6 +2278,7 @@ model_api_oss_package_hash_info.go
 model_api_oss_package_research_attributes.go
 model_api_oss_package_vulnerability.go
 model_api_package.go
+model_api_pre_exploitation_request.go
 model_api_reference.go
 model_api_related_attack_pattern.go
 model_api_ssvc.go
