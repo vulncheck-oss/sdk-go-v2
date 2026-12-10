@@ -4,9 +4,10 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Description** | Pointer to **string** |  | [optional] 
+**Description** | Pointer to **string** | With view&#x3D;full, the index&#39;s full prose description: what one record is, where the data comes from and what is in it. With view&#x3D;basic, the index&#39;s title, the same as title: deprecated, use title; it will be left out of view&#x3D;basic. | [optional] 
 **Href** | Pointer to **string** | Href API endpoint URI to detailed index information | [optional] 
-**Name** | Pointer to **string** |  | [optional] 
+**Name** | Pointer to **string** | Index name, as used in /v3/index/{index} | [optional] 
+**Title** | Pointer to **string** | Short human-readable title of the index | [optional] 
 
 ## Methods
 
@@ -101,6 +102,31 @@ SetName sets Name field to given value.
 `func (o *ParamsIndexList) HasName() bool`
 
 HasName returns a boolean if a field has been set.
+
+### GetTitle
+
+`func (o *ParamsIndexList) GetTitle() string`
+
+GetTitle returns the Title field if non-nil, zero value otherwise.
+
+### GetTitleOk
+
+`func (o *ParamsIndexList) GetTitleOk() (*string, bool)`
+
+GetTitleOk returns a tuple with the Title field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetTitle
+
+`func (o *ParamsIndexList) SetTitle(v string)`
+
+SetTitle sets Title field to given value.
+
+### HasTitle
+
+`func (o *ParamsIndexList) HasTitle() bool`
+
+HasTitle returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

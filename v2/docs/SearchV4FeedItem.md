@@ -4,9 +4,10 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Description** | Pointer to **string** |  | [optional] 
+**Description** | Pointer to **string** | With view&#x3D;full, the feed&#39;s prose description: where the data comes from and what is in it. Left out with view&#x3D;basic, and for a feed without one | [optional] 
 **Href** | Pointer to **string** |  | [optional] 
-**Name** | Pointer to **string** |  | [optional] 
+**Name** | Pointer to **string** | Feed name, as used in ?name&#x3D; on /v4/advisory | [optional] 
+**Title** | Pointer to **string** | Short human-readable title of the feed; left out for a feed without one | [optional] 
 
 ## Methods
 
@@ -101,6 +102,31 @@ SetName sets Name field to given value.
 `func (o *SearchV4FeedItem) HasName() bool`
 
 HasName returns a boolean if a field has been set.
+
+### GetTitle
+
+`func (o *SearchV4FeedItem) GetTitle() string`
+
+GetTitle returns the Title field if non-nil, zero value otherwise.
+
+### GetTitleOk
+
+`func (o *SearchV4FeedItem) GetTitleOk() (*string, bool)`
+
+GetTitleOk returns a tuple with the Title field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetTitle
+
+`func (o *SearchV4FeedItem) SetTitle(v string)`
+
+SetTitle sets Title field to given value.
+
+### HasTitle
+
+`func (o *SearchV4FeedItem) HasTitle() bool`
+
+HasTitle returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

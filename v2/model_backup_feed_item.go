@@ -22,8 +22,13 @@ var _ MappedNullable = &BackupFeedItem{}
 type BackupFeedItem struct {
 	Available *bool `json:"available,omitempty"`
 	BackupWrittenAt *string `json:"backup_written_at,omitempty"`
+	// With view=full, the feed's prose description: where the data comes from and what is in it. Left out with view=basic, and for a feed without one
+	Description *string `json:"description,omitempty"`
 	Href *string `json:"href,omitempty"`
+	// Feed name, as used in /v4/backup/{index}
 	Name *string `json:"name,omitempty"`
+	// Short human-readable title of the feed; left out for a feed without one
+	Title *string `json:"title,omitempty"`
 }
 
 // NewBackupFeedItem instantiates a new BackupFeedItem object
@@ -107,6 +112,38 @@ func (o *BackupFeedItem) SetBackupWrittenAt(v string) {
 	o.BackupWrittenAt = &v
 }
 
+// GetDescription returns the Description field value if set, zero value otherwise.
+func (o *BackupFeedItem) GetDescription() string {
+	if o == nil || IsNil(o.Description) {
+		var ret string
+		return ret
+	}
+	return *o.Description
+}
+
+// GetDescriptionOk returns a tuple with the Description field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BackupFeedItem) GetDescriptionOk() (*string, bool) {
+	if o == nil || IsNil(o.Description) {
+		return nil, false
+	}
+	return o.Description, true
+}
+
+// HasDescription returns a boolean if a field has been set.
+func (o *BackupFeedItem) HasDescription() bool {
+	if o != nil && !IsNil(o.Description) {
+		return true
+	}
+
+	return false
+}
+
+// SetDescription gets a reference to the given string and assigns it to the Description field.
+func (o *BackupFeedItem) SetDescription(v string) {
+	o.Description = &v
+}
+
 // GetHref returns the Href field value if set, zero value otherwise.
 func (o *BackupFeedItem) GetHref() string {
 	if o == nil || IsNil(o.Href) {
@@ -171,6 +208,38 @@ func (o *BackupFeedItem) SetName(v string) {
 	o.Name = &v
 }
 
+// GetTitle returns the Title field value if set, zero value otherwise.
+func (o *BackupFeedItem) GetTitle() string {
+	if o == nil || IsNil(o.Title) {
+		var ret string
+		return ret
+	}
+	return *o.Title
+}
+
+// GetTitleOk returns a tuple with the Title field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *BackupFeedItem) GetTitleOk() (*string, bool) {
+	if o == nil || IsNil(o.Title) {
+		return nil, false
+	}
+	return o.Title, true
+}
+
+// HasTitle returns a boolean if a field has been set.
+func (o *BackupFeedItem) HasTitle() bool {
+	if o != nil && !IsNil(o.Title) {
+		return true
+	}
+
+	return false
+}
+
+// SetTitle gets a reference to the given string and assigns it to the Title field.
+func (o *BackupFeedItem) SetTitle(v string) {
+	o.Title = &v
+}
+
 func (o BackupFeedItem) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -187,11 +256,17 @@ func (o BackupFeedItem) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.BackupWrittenAt) {
 		toSerialize["backup_written_at"] = o.BackupWrittenAt
 	}
+	if !IsNil(o.Description) {
+		toSerialize["description"] = o.Description
+	}
 	if !IsNil(o.Href) {
 		toSerialize["href"] = o.Href
 	}
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
+	}
+	if !IsNil(o.Title) {
+		toSerialize["title"] = o.Title
 	}
 	return toSerialize, nil
 }

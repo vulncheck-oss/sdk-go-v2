@@ -90,7 +90,7 @@ type Configuration struct {
 func NewConfiguration() *Configuration {
 	cfg := &Configuration{
 		DefaultHeader:    make(map[string]string),
-		UserAgent:        "OpenAPI-Generator/2.2.1/go",
+		UserAgent:        "OpenAPI-Generator/2.2.2/go",
 		Debug:            false,
 		Servers:          ServerConfigurations{
 			{
@@ -196,6 +196,24 @@ func NewConfiguration() *Configuration {
 				},
 			},
 			"EndpointsAPIService.TagsVulncheckC2Get": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"EndpointsAPIService.TargetIntelRescanGet": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"EndpointsAPIService.TargetIntelRescanIdGet": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"EndpointsAPIService.TargetIntelRescanPost": {
 				{
 					URL: "https://api.vulncheck.com",
 					Description: "No description provided",
@@ -933,6 +951,12 @@ func NewConfiguration() *Configuration {
 					Description: "No description provided",
 				},
 			},
+			"IndicesAPIService.IndexCloudlinuxGet": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
 			"IndicesAPIService.IndexCloudvulndbGet": {
 				{
 					URL: "https://api.vulncheck.com",
@@ -1000,6 +1024,12 @@ func NewConfiguration() *Configuration {
 				},
 			},
 			"IndicesAPIService.IndexCoreimpactGet": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"IndicesAPIService.IndexCorrettoGet": {
 				{
 					URL: "https://api.vulncheck.com",
 					Description: "No description provided",
@@ -1611,6 +1641,12 @@ func NewConfiguration() *Configuration {
 					Description: "No description provided",
 				},
 			},
+			"IndicesAPIService.IndexIbexaGet": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
 			"IndicesAPIService.IndexIbmGet": {
 				{
 					URL: "https://api.vulncheck.com",
@@ -1834,6 +1870,12 @@ func NewConfiguration() *Configuration {
 				},
 			},
 			"IndicesAPIService.IndexLgGet": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"IndicesAPIService.IndexLibericaGet": {
 				{
 					URL: "https://api.vulncheck.com",
 					Description: "No description provided",

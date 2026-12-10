@@ -20,10 +20,14 @@ var _ MappedNullable = &ParamsIndexBackupList{}
 
 // ParamsIndexBackupList params.IndexBackupList
 type ParamsIndexBackupList struct {
+	// With view=full, the index's full prose description: what one record is, where the data comes from and what is in it. With view=basic, the index's title, the same as title: deprecated, use title; it will be left out of view=basic.
 	Description *string `json:"description,omitempty"`
 	// Href API endpoint URI to detailed backup information
 	Href *string `json:"href,omitempty"`
+	// Index name, as used in /v3/backup/{index}
 	Name *string `json:"name,omitempty"`
+	// Short human-readable title of the index
+	Title *string `json:"title,omitempty"`
 }
 
 // NewParamsIndexBackupList instantiates a new ParamsIndexBackupList object
@@ -139,6 +143,38 @@ func (o *ParamsIndexBackupList) SetName(v string) {
 	o.Name = &v
 }
 
+// GetTitle returns the Title field value if set, zero value otherwise.
+func (o *ParamsIndexBackupList) GetTitle() string {
+	if o == nil || IsNil(o.Title) {
+		var ret string
+		return ret
+	}
+	return *o.Title
+}
+
+// GetTitleOk returns a tuple with the Title field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ParamsIndexBackupList) GetTitleOk() (*string, bool) {
+	if o == nil || IsNil(o.Title) {
+		return nil, false
+	}
+	return o.Title, true
+}
+
+// HasTitle returns a boolean if a field has been set.
+func (o *ParamsIndexBackupList) HasTitle() bool {
+	if o != nil && !IsNil(o.Title) {
+		return true
+	}
+
+	return false
+}
+
+// SetTitle gets a reference to the given string and assigns it to the Title field.
+func (o *ParamsIndexBackupList) SetTitle(v string) {
+	o.Title = &v
+}
+
 func (o ParamsIndexBackupList) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -157,6 +193,9 @@ func (o ParamsIndexBackupList) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
+	}
+	if !IsNil(o.Title) {
+		toSerialize["title"] = o.Title
 	}
 	return toSerialize, nil
 }

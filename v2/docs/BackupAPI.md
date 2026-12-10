@@ -81,7 +81,7 @@ Name | Type | Description  | Notes
 
 ## V4ListBackups
 
-> BackupListBackupsResponse V4ListBackups(ctx).Execute()
+> BackupListBackupsResponse V4ListBackups(ctx).View(view).Execute()
 
 List available backups
 
@@ -100,10 +100,11 @@ import (
 )
 
 func main() {
+	view := "view_example" // string | basic (default) lists each feed's name, title and href; full adds description, the feed's prose description (optional) (default to "basic")
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.BackupAPI.V4ListBackups(context.Background()).Execute()
+	resp, r, err := apiClient.BackupAPI.V4ListBackups(context.Background()).View(view).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `BackupAPI.V4ListBackups``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -115,12 +116,16 @@ func main() {
 
 ### Path Parameters
 
-This endpoint does not need any parameter.
+
 
 ### Other Parameters
 
 Other parameters are passed through a pointer to a apiV4ListBackupsRequest struct via the builder pattern
 
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **view** | **string** | basic (default) lists each feed&#39;s name, title and href; full adds description, the feed&#39;s prose description | [default to &quot;basic&quot;]
 
 ### Return type
 

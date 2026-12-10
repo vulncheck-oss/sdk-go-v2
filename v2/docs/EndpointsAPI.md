@@ -17,12 +17,15 @@ Method | HTTP request | Description
 [**SearchCpeGet**](EndpointsAPI.md#SearchCpeGet) | **Get** /v3/search/cpe | Return CPEs and associated CPEs by searching CPE fields
 [**SearchCveGet**](EndpointsAPI.md#SearchCveGet) | **Get** /v3/search/cve | Search all indices for a CVE
 [**TagsVulncheckC2Get**](EndpointsAPI.md#TagsVulncheckC2Get) | **Get** /v3/tags/vulncheck-c2 | Retrieve a list of C2 IP addresses
+[**TargetIntelRescanGet**](EndpointsAPI.md#TargetIntelRescanGet) | **Get** /v3/target-intel/rescan | List your organization&#39;s Target Intelligence rescan requests
+[**TargetIntelRescanIdGet**](EndpointsAPI.md#TargetIntelRescanIdGet) | **Get** /v3/target-intel/rescan/{id} | Report the status of a Target Intelligence rescan request
+[**TargetIntelRescanPost**](EndpointsAPI.md#TargetIntelRescanPost) | **Post** /v3/target-intel/rescan | Request a rescan of Target Intelligence targets
 
 
 
 ## BackupGet
 
-> RenderResponseArrayParamsIndexBackupList BackupGet(ctx).Execute()
+> RenderResponseArrayParamsIndexBackupList BackupGet(ctx).View(view).Execute()
 
 Return a list of indexes with backup and endpoint links
 
@@ -41,10 +44,11 @@ import (
 )
 
 func main() {
+	view := "view_example" // string | basic (default) lists each index's name, title and href; full adds description, the index's prose description (optional) (default to "basic")
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.EndpointsAPI.BackupGet(context.Background()).Execute()
+	resp, r, err := apiClient.EndpointsAPI.BackupGet(context.Background()).View(view).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `EndpointsAPI.BackupGet``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -56,12 +60,16 @@ func main() {
 
 ### Path Parameters
 
-This endpoint does not need any parameter.
+
 
 ### Other Parameters
 
 Other parameters are passed through a pointer to a apiBackupGetRequest struct via the builder pattern
 
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **view** | **string** | basic (default) lists each index&#39;s name, title and href; full adds description, the index&#39;s prose description | [default to &quot;basic&quot;]
 
 ### Return type
 
@@ -282,7 +290,7 @@ Other parameters are passed through a pointer to a apiEntitlementsGetRequest str
 
 ## IndexGet
 
-> RenderResponseArrayParamsIndexList IndexGet(ctx).Execute()
+> RenderResponseArrayParamsIndexList IndexGet(ctx).View(view).Execute()
 
 Return a list of available indexes with endpoint links
 
@@ -301,10 +309,11 @@ import (
 )
 
 func main() {
+	view := "view_example" // string | basic (default) lists each index's name, title and href; full adds description, the index's prose description (optional) (default to "basic")
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.EndpointsAPI.IndexGet(context.Background()).Execute()
+	resp, r, err := apiClient.EndpointsAPI.IndexGet(context.Background()).View(view).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `EndpointsAPI.IndexGet``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -316,12 +325,16 @@ func main() {
 
 ### Path Parameters
 
-This endpoint does not need any parameter.
+
 
 ### Other Parameters
 
 Other parameters are passed through a pointer to a apiIndexGetRequest struct via the builder pattern
 
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **view** | **string** | basic (default) lists each index&#39;s name, title and href; full adds description, the index&#39;s prose description | [default to &quot;basic&quot;]
 
 ### Return type
 
@@ -877,6 +890,210 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## TargetIntelRescanGet
+
+> RenderResponseWithMetadataArrayV3controllersTargetIntelRescanStatusResponsePaginatePagination TargetIntelRescanGet(ctx).Page(page).Limit(limit).Execute()
+
+List your organization's Target Intelligence rescan requests
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/vulncheck-oss/sdk-go-v2/v2"
+)
+
+func main() {
+	page := int32(56) // int32 | page number, from 1 (optional)
+	limit := int32(56) // int32 | requests per page, 1 to 500 (optional) (default to 100)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.EndpointsAPI.TargetIntelRescanGet(context.Background()).Page(page).Limit(limit).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `EndpointsAPI.TargetIntelRescanGet``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `TargetIntelRescanGet`: RenderResponseWithMetadataArrayV3controllersTargetIntelRescanStatusResponsePaginatePagination
+	fmt.Fprintf(os.Stdout, "Response from `EndpointsAPI.TargetIntelRescanGet`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiTargetIntelRescanGetRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **page** | **int32** | page number, from 1 | 
+ **limit** | **int32** | requests per page, 1 to 500 | [default to 100]
+
+### Return type
+
+[**RenderResponseWithMetadataArrayV3controllersTargetIntelRescanStatusResponsePaginatePagination**](RenderResponseWithMetadataArrayV3controllersTargetIntelRescanStatusResponsePaginatePagination.md)
+
+### Authorization
+
+[Bearer](../README.md#Bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## TargetIntelRescanIdGet
+
+> RenderResponseV3controllersTargetIntelRescanStatusResponse TargetIntelRescanIdGet(ctx, id).Execute()
+
+Report the status of a Target Intelligence rescan request
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/vulncheck-oss/sdk-go-v2/v2"
+)
+
+func main() {
+	id := "id_example" // string | Rescan request id
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.EndpointsAPI.TargetIntelRescanIdGet(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `EndpointsAPI.TargetIntelRescanIdGet``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `TargetIntelRescanIdGet`: RenderResponseV3controllersTargetIntelRescanStatusResponse
+	fmt.Fprintf(os.Stdout, "Response from `EndpointsAPI.TargetIntelRescanIdGet`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **string** | Rescan request id | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiTargetIntelRescanIdGetRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**RenderResponseV3controllersTargetIntelRescanStatusResponse**](RenderResponseV3controllersTargetIntelRescanStatusResponse.md)
+
+### Authorization
+
+[Bearer](../README.md#Bearer)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## TargetIntelRescanPost
+
+> RenderResponseV3controllersTargetIntelRescanResponse TargetIntelRescanPost(ctx).TargetIntelRescanPostRequest(targetIntelRescanPostRequest).Execute()
+
+Request a rescan of Target Intelligence targets
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/vulncheck-oss/sdk-go-v2/v2"
+)
+
+func main() {
+	targetIntelRescanPostRequest := openapiclient.target_intel_rescan_post_request{V3controllersTargetIntelRescanRequest: openapiclient.NewV3controllersTargetIntelRescanRequest()} // TargetIntelRescanPostRequest | Targets to rescan
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.EndpointsAPI.TargetIntelRescanPost(context.Background()).TargetIntelRescanPostRequest(targetIntelRescanPostRequest).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `EndpointsAPI.TargetIntelRescanPost``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `TargetIntelRescanPost`: RenderResponseV3controllersTargetIntelRescanResponse
+	fmt.Fprintf(os.Stdout, "Response from `EndpointsAPI.TargetIntelRescanPost`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiTargetIntelRescanPostRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **targetIntelRescanPostRequest** | [**TargetIntelRescanPostRequest**](TargetIntelRescanPostRequest.md) | Targets to rescan | 
+
+### Return type
+
+[**RenderResponseV3controllersTargetIntelRescanResponse**](RenderResponseV3controllersTargetIntelRescanResponse.md)
+
+### Authorization
+
+[Bearer](../README.md#Bearer)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)

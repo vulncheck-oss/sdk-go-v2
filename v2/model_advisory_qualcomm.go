@@ -22,6 +22,7 @@ var _ MappedNullable = &AdvisoryQualcomm{}
 type AdvisoryQualcomm struct {
 	Chipsets []string `json:"chipsets,omitempty"`
 	Cve []string `json:"cve,omitempty"`
+	CvssVector *string `json:"cvss_vector,omitempty"`
 	DateAdded *string `json:"date_added,omitempty"`
 	Description *string `json:"description,omitempty"`
 	Score *string `json:"score,omitempty"`
@@ -108,6 +109,38 @@ func (o *AdvisoryQualcomm) HasCve() bool {
 // SetCve gets a reference to the given []string and assigns it to the Cve field.
 func (o *AdvisoryQualcomm) SetCve(v []string) {
 	o.Cve = v
+}
+
+// GetCvssVector returns the CvssVector field value if set, zero value otherwise.
+func (o *AdvisoryQualcomm) GetCvssVector() string {
+	if o == nil || IsNil(o.CvssVector) {
+		var ret string
+		return ret
+	}
+	return *o.CvssVector
+}
+
+// GetCvssVectorOk returns a tuple with the CvssVector field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdvisoryQualcomm) GetCvssVectorOk() (*string, bool) {
+	if o == nil || IsNil(o.CvssVector) {
+		return nil, false
+	}
+	return o.CvssVector, true
+}
+
+// HasCvssVector returns a boolean if a field has been set.
+func (o *AdvisoryQualcomm) HasCvssVector() bool {
+	if o != nil && !IsNil(o.CvssVector) {
+		return true
+	}
+
+	return false
+}
+
+// SetCvssVector gets a reference to the given string and assigns it to the CvssVector field.
+func (o *AdvisoryQualcomm) SetCvssVector(v string) {
+	o.CvssVector = &v
 }
 
 // GetDateAdded returns the DateAdded field value if set, zero value otherwise.
@@ -285,6 +318,9 @@ func (o AdvisoryQualcomm) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Cve) {
 		toSerialize["cve"] = o.Cve
+	}
+	if !IsNil(o.CvssVector) {
+		toSerialize["cvss_vector"] = o.CvssVector
 	}
 	if !IsNil(o.DateAdded) {
 		toSerialize["date_added"] = o.DateAdded

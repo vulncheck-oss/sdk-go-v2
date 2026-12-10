@@ -176,6 +176,13 @@ func (a *BackupAPIService) V4GetBackupByNameExecute(r ApiV4GetBackupByNameReques
 type ApiV4ListBackupsRequest struct {
 	ctx context.Context
 	ApiService *BackupAPIService
+	view *string
+}
+
+// basic (default) lists each feed&#39;s name, title and href; full adds description, the feed&#39;s prose description
+func (r ApiV4ListBackupsRequest) View(view string) ApiV4ListBackupsRequest {
+	r.view = &view
+	return r
 }
 
 func (r ApiV4ListBackupsRequest) Execute() (*BackupListBackupsResponse, *http.Response, error) {
@@ -185,7 +192,8 @@ func (r ApiV4ListBackupsRequest) Execute() (*BackupListBackupsResponse, *http.Re
 /*
 V4ListBackups List available backups
 
-Returns the list of advisory feeds for which a backup can be requested
+Returns the list of advisory feeds for which a backup can be requested, each with its name, a short title and an href.
+With view=full, each feed also carries description, its prose description.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiV4ListBackupsRequest
@@ -218,6 +226,12 @@ func (a *BackupAPIService) V4ListBackupsExecute(r ApiV4ListBackupsRequest) (*Bac
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
+	if r.view != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "view", r.view, "form", "")
+	} else {
+		var defaultValue string = "basic"
+		r.view = &defaultValue
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -270,6 +284,17 @@ func (a *BackupAPIService) V4ListBackupsExecute(r ApiV4ListBackupsRequest) (*Bac
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v string
