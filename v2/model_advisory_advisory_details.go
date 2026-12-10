@@ -21,7 +21,7 @@ var _ MappedNullable = &AdvisoryAdvisoryDetails{}
 // AdvisoryAdvisoryDetails advisory.AdvisoryDetails
 type AdvisoryAdvisoryDetails struct {
 	Bugzilla *AdvisoryBugzilla `json:"bugzilla,omitempty"`
-	Cve *AdvisoryOvalCVE `json:"cve,omitempty"`
+	Cve []AdvisoryOvalCVE `json:"cve,omitempty"`
 	// advisory.Issued
 	Issued map[string]interface{} `json:"issued,omitempty"`
 	Severity *string `json:"severity,omitempty"`
@@ -79,17 +79,17 @@ func (o *AdvisoryAdvisoryDetails) SetBugzilla(v AdvisoryBugzilla) {
 }
 
 // GetCve returns the Cve field value if set, zero value otherwise.
-func (o *AdvisoryAdvisoryDetails) GetCve() AdvisoryOvalCVE {
+func (o *AdvisoryAdvisoryDetails) GetCve() []AdvisoryOvalCVE {
 	if o == nil || IsNil(o.Cve) {
-		var ret AdvisoryOvalCVE
+		var ret []AdvisoryOvalCVE
 		return ret
 	}
-	return *o.Cve
+	return o.Cve
 }
 
 // GetCveOk returns a tuple with the Cve field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *AdvisoryAdvisoryDetails) GetCveOk() (*AdvisoryOvalCVE, bool) {
+func (o *AdvisoryAdvisoryDetails) GetCveOk() ([]AdvisoryOvalCVE, bool) {
 	if o == nil || IsNil(o.Cve) {
 		return nil, false
 	}
@@ -105,9 +105,9 @@ func (o *AdvisoryAdvisoryDetails) HasCve() bool {
 	return false
 }
 
-// SetCve gets a reference to the given AdvisoryOvalCVE and assigns it to the Cve field.
-func (o *AdvisoryAdvisoryDetails) SetCve(v AdvisoryOvalCVE) {
-	o.Cve = &v
+// SetCve gets a reference to the given []AdvisoryOvalCVE and assigns it to the Cve field.
+func (o *AdvisoryAdvisoryDetails) SetCve(v []AdvisoryOvalCVE) {
+	o.Cve = v
 }
 
 // GetIssued returns the Issued field value if set, zero value otherwise.

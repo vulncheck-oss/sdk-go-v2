@@ -20,9 +20,13 @@ var _ MappedNullable = &SearchV4FeedItem{}
 
 // SearchV4FeedItem search.V4FeedItem
 type SearchV4FeedItem struct {
+	// With view=full, the feed's prose description: where the data comes from and what is in it. Left out with view=basic, and for a feed without one
 	Description *string `json:"description,omitempty"`
 	Href *string `json:"href,omitempty"`
+	// Feed name, as used in ?name= on /v4/advisory
 	Name *string `json:"name,omitempty"`
+	// Short human-readable title of the feed; left out for a feed without one
+	Title *string `json:"title,omitempty"`
 }
 
 // NewSearchV4FeedItem instantiates a new SearchV4FeedItem object
@@ -138,6 +142,38 @@ func (o *SearchV4FeedItem) SetName(v string) {
 	o.Name = &v
 }
 
+// GetTitle returns the Title field value if set, zero value otherwise.
+func (o *SearchV4FeedItem) GetTitle() string {
+	if o == nil || IsNil(o.Title) {
+		var ret string
+		return ret
+	}
+	return *o.Title
+}
+
+// GetTitleOk returns a tuple with the Title field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *SearchV4FeedItem) GetTitleOk() (*string, bool) {
+	if o == nil || IsNil(o.Title) {
+		return nil, false
+	}
+	return o.Title, true
+}
+
+// HasTitle returns a boolean if a field has been set.
+func (o *SearchV4FeedItem) HasTitle() bool {
+	if o != nil && !IsNil(o.Title) {
+		return true
+	}
+
+	return false
+}
+
+// SetTitle gets a reference to the given string and assigns it to the Title field.
+func (o *SearchV4FeedItem) SetTitle(v string) {
+	o.Title = &v
+}
+
 func (o SearchV4FeedItem) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -156,6 +192,9 @@ func (o SearchV4FeedItem) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
+	}
+	if !IsNil(o.Title) {
+		toSerialize["title"] = o.Title
 	}
 	return toSerialize, nil
 }

@@ -6,6 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Chipsets** | Pointer to **[]string** |  | [optional] 
 **Cve** | Pointer to **[]string** |  | [optional] 
+**CvssVector** | Pointer to **string** |  | [optional] 
 **DateAdded** | Pointer to **string** |  | [optional] 
 **Description** | Pointer to **string** |  | [optional] 
 **Score** | Pointer to **string** |  | [optional] 
@@ -80,6 +81,31 @@ SetCve sets Cve field to given value.
 `func (o *AdvisoryQualcomm) HasCve() bool`
 
 HasCve returns a boolean if a field has been set.
+
+### GetCvssVector
+
+`func (o *AdvisoryQualcomm) GetCvssVector() string`
+
+GetCvssVector returns the CvssVector field if non-nil, zero value otherwise.
+
+### GetCvssVectorOk
+
+`func (o *AdvisoryQualcomm) GetCvssVectorOk() (*string, bool)`
+
+GetCvssVectorOk returns a tuple with the CvssVector field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCvssVector
+
+`func (o *AdvisoryQualcomm) SetCvssVector(v string)`
+
+SetCvssVector sets CvssVector field to given value.
+
+### HasCvssVector
+
+`func (o *AdvisoryQualcomm) HasCvssVector() bool`
+
+HasCvssVector returns a boolean if a field has been set.
 
 ### GetDateAdded
 

@@ -5,7 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Bugzilla** | Pointer to [**AdvisoryBugzilla**](AdvisoryBugzilla.md) |  | [optional] 
-**Cve** | Pointer to [**AdvisoryOvalCVE**](AdvisoryOvalCVE.md) |  | [optional] 
+**Cve** | Pointer to [**[]AdvisoryOvalCVE**](AdvisoryOvalCVE.md) |  | [optional] 
 **Issued** | Pointer to **map[string]interface{}** | advisory.Issued | [optional] 
 **Severity** | Pointer to **string** |  | [optional] 
 **Updated** | Pointer to **map[string]interface{}** | advisory.Updated | [optional] 
@@ -56,20 +56,20 @@ HasBugzilla returns a boolean if a field has been set.
 
 ### GetCve
 
-`func (o *AdvisoryAdvisoryDetails) GetCve() AdvisoryOvalCVE`
+`func (o *AdvisoryAdvisoryDetails) GetCve() []AdvisoryOvalCVE`
 
 GetCve returns the Cve field if non-nil, zero value otherwise.
 
 ### GetCveOk
 
-`func (o *AdvisoryAdvisoryDetails) GetCveOk() (*AdvisoryOvalCVE, bool)`
+`func (o *AdvisoryAdvisoryDetails) GetCveOk() (*[]AdvisoryOvalCVE, bool)`
 
 GetCveOk returns a tuple with the Cve field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetCve
 
-`func (o *AdvisoryAdvisoryDetails) SetCve(v AdvisoryOvalCVE)`
+`func (o *AdvisoryAdvisoryDetails) SetCve(v []AdvisoryOvalCVE)`
 
 SetCve sets Cve field to given value.
 

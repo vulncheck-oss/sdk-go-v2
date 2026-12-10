@@ -26,6 +26,13 @@ type AdvisoryAPIService service
 type ApiV4ListAdvisoryFeedsRequest struct {
 	ctx context.Context
 	ApiService *AdvisoryAPIService
+	view *string
+}
+
+// basic (default) lists each feed&#39;s name, title and href; full adds description, the feed&#39;s prose description
+func (r ApiV4ListAdvisoryFeedsRequest) View(view string) ApiV4ListAdvisoryFeedsRequest {
+	r.view = &view
+	return r
 }
 
 func (r ApiV4ListAdvisoryFeedsRequest) Execute() (*SearchV4ListFeedReturnValue, *http.Response, error) {
@@ -35,7 +42,8 @@ func (r ApiV4ListAdvisoryFeedsRequest) Execute() (*SearchV4ListFeedReturnValue, 
 /*
 V4ListAdvisoryFeeds List advisory feeds
 
-Return the advisory feed names your subscription includes
+Return the advisory feeds your subscription includes, each with its name, a short title and an href.
+With view=full, each feed also carries description, its prose description.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiV4ListAdvisoryFeedsRequest
@@ -68,6 +76,12 @@ func (a *AdvisoryAPIService) V4ListAdvisoryFeedsExecute(r ApiV4ListAdvisoryFeeds
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
+	if r.view != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "view", r.view, "form", "")
+	} else {
+		var defaultValue string = "basic"
+		r.view = &defaultValue
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
