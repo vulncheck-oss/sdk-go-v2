@@ -22,6 +22,8 @@ var _ MappedNullable = &V3controllersTargetIntelRescanTarget{}
 type V3controllersTargetIntelRescanTarget struct {
 	// public IPv4 CIDR, /24 to /32; /32 when no prefix length is given
 	Cidr *string `json:"cidr,omitempty"`
+	// Hostnames are virtual hosts to grab on a single-address tcp target, each sent as the TLS SNI and HTTP Host beside the plain grab. Lowercased, de-duplicated, at most 64. They do not count against quota. Limitation: the per-hostname results are scanned and stored but not yet exported to the target-intel index, so GET /index/target-intel returns only the plain grab for the target and its status is completed on that row alone.
+	Hostnames []string `json:"hostnames,omitempty"`
 	// single ports and a-b ranges
 	Ports []string `json:"ports,omitempty"`
 	// defaults to tcp
@@ -79,6 +81,38 @@ func (o *V3controllersTargetIntelRescanTarget) HasCidr() bool {
 // SetCidr gets a reference to the given string and assigns it to the Cidr field.
 func (o *V3controllersTargetIntelRescanTarget) SetCidr(v string) {
 	o.Cidr = &v
+}
+
+// GetHostnames returns the Hostnames field value if set, zero value otherwise.
+func (o *V3controllersTargetIntelRescanTarget) GetHostnames() []string {
+	if o == nil || IsNil(o.Hostnames) {
+		var ret []string
+		return ret
+	}
+	return o.Hostnames
+}
+
+// GetHostnamesOk returns a tuple with the Hostnames field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *V3controllersTargetIntelRescanTarget) GetHostnamesOk() ([]string, bool) {
+	if o == nil || IsNil(o.Hostnames) {
+		return nil, false
+	}
+	return o.Hostnames, true
+}
+
+// HasHostnames returns a boolean if a field has been set.
+func (o *V3controllersTargetIntelRescanTarget) HasHostnames() bool {
+	if o != nil && !IsNil(o.Hostnames) {
+		return true
+	}
+
+	return false
+}
+
+// SetHostnames gets a reference to the given []string and assigns it to the Hostnames field.
+func (o *V3controllersTargetIntelRescanTarget) SetHostnames(v []string) {
+	o.Hostnames = v
 }
 
 // GetPorts returns the Ports field value if set, zero value otherwise.
@@ -157,6 +191,9 @@ func (o V3controllersTargetIntelRescanTarget) ToMap() (map[string]interface{}, e
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.Cidr) {
 		toSerialize["cidr"] = o.Cidr
+	}
+	if !IsNil(o.Hostnames) {
+		toSerialize["hostnames"] = o.Hostnames
 	}
 	if !IsNil(o.Ports) {
 		toSerialize["ports"] = o.Ports
