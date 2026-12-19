@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **References** | Pointer to [**[]AdvisoryOSVReference**](AdvisoryOSVReference.md) |  | [optional] 
 **Related** | Pointer to **[]string** |  | [optional] 
 **Summary** | Pointer to **string** |  | [optional] 
+**Upstream** | Pointer to **[]string** |  | [optional] 
 **Withdrawn** | Pointer to **string** |  | [optional] 
 
 ## Methods
@@ -258,6 +259,31 @@ SetSummary sets Summary field to given value.
 `func (o *AdvisoryOSVObj) HasSummary() bool`
 
 HasSummary returns a boolean if a field has been set.
+
+### GetUpstream
+
+`func (o *AdvisoryOSVObj) GetUpstream() []string`
+
+GetUpstream returns the Upstream field if non-nil, zero value otherwise.
+
+### GetUpstreamOk
+
+`func (o *AdvisoryOSVObj) GetUpstreamOk() (*[]string, bool)`
+
+GetUpstreamOk returns a tuple with the Upstream field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetUpstream
+
+`func (o *AdvisoryOSVObj) SetUpstream(v []string)`
+
+SetUpstream sets Upstream field to given value.
+
+### HasUpstream
+
+`func (o *AdvisoryOSVObj) HasUpstream() bool`
+
+HasUpstream returns a boolean if a field has been set.
 
 ### GetWithdrawn
 

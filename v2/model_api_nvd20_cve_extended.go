@@ -46,6 +46,7 @@ type ApiNVD20CVEExtended struct {
 	References []ApiNVD20ReferenceExtended `json:"references,omitempty"`
 	RelatedAttackPatterns []ApiRelatedAttackPattern `json:"relatedAttackPatterns,omitempty"`
 	SourceIdentifier *string `json:"sourceIdentifier,omitempty"`
+	UpdatedAt *string `json:"updated_at,omitempty"`
 	VcConfigurations []AdvisoryNVD20Configuration `json:"vcConfigurations,omitempty"`
 	// VCConfigurationsWithPlatforms is VCConfigurations with NVD-style platform (\"running on\") nodes: a configuration whose product needs a platform is AND{the vulnerable node, a node of vulnerable:false platform CPEs}. Only set when at least one configuration has a platform.
 	VcConfigurationsWithPlatforms []AdvisoryNVD20Configuration `json:"vcConfigurationsWithPlatforms,omitempty"`
@@ -874,6 +875,38 @@ func (o *ApiNVD20CVEExtended) SetSourceIdentifier(v string) {
 	o.SourceIdentifier = &v
 }
 
+// GetUpdatedAt returns the UpdatedAt field value if set, zero value otherwise.
+func (o *ApiNVD20CVEExtended) GetUpdatedAt() string {
+	if o == nil || IsNil(o.UpdatedAt) {
+		var ret string
+		return ret
+	}
+	return *o.UpdatedAt
+}
+
+// GetUpdatedAtOk returns a tuple with the UpdatedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApiNVD20CVEExtended) GetUpdatedAtOk() (*string, bool) {
+	if o == nil || IsNil(o.UpdatedAt) {
+		return nil, false
+	}
+	return o.UpdatedAt, true
+}
+
+// HasUpdatedAt returns a boolean if a field has been set.
+func (o *ApiNVD20CVEExtended) HasUpdatedAt() bool {
+	if o != nil && !IsNil(o.UpdatedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetUpdatedAt gets a reference to the given string and assigns it to the UpdatedAt field.
+func (o *ApiNVD20CVEExtended) SetUpdatedAt(v string) {
+	o.UpdatedAt = &v
+}
+
 // GetVcConfigurations returns the VcConfigurations field value if set, zero value otherwise.
 func (o *ApiNVD20CVEExtended) GetVcConfigurations() []AdvisoryNVD20Configuration {
 	if o == nil || IsNil(o.VcConfigurations) {
@@ -1214,6 +1247,9 @@ func (o ApiNVD20CVEExtended) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.SourceIdentifier) {
 		toSerialize["sourceIdentifier"] = o.SourceIdentifier
+	}
+	if !IsNil(o.UpdatedAt) {
+		toSerialize["updated_at"] = o.UpdatedAt
 	}
 	if !IsNil(o.VcConfigurations) {
 		toSerialize["vcConfigurations"] = o.VcConfigurations

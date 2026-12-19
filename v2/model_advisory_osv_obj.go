@@ -30,6 +30,7 @@ type AdvisoryOSVObj struct {
 	References []AdvisoryOSVReference `json:"references,omitempty"`
 	Related []string `json:"related,omitempty"`
 	Summary *string `json:"summary,omitempty"`
+	Upstream []string `json:"upstream,omitempty"`
 	Withdrawn *string `json:"withdrawn,omitempty"`
 }
 
@@ -338,6 +339,38 @@ func (o *AdvisoryOSVObj) SetSummary(v string) {
 	o.Summary = &v
 }
 
+// GetUpstream returns the Upstream field value if set, zero value otherwise.
+func (o *AdvisoryOSVObj) GetUpstream() []string {
+	if o == nil || IsNil(o.Upstream) {
+		var ret []string
+		return ret
+	}
+	return o.Upstream
+}
+
+// GetUpstreamOk returns a tuple with the Upstream field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *AdvisoryOSVObj) GetUpstreamOk() ([]string, bool) {
+	if o == nil || IsNil(o.Upstream) {
+		return nil, false
+	}
+	return o.Upstream, true
+}
+
+// HasUpstream returns a boolean if a field has been set.
+func (o *AdvisoryOSVObj) HasUpstream() bool {
+	if o != nil && !IsNil(o.Upstream) {
+		return true
+	}
+
+	return false
+}
+
+// SetUpstream gets a reference to the given []string and assigns it to the Upstream field.
+func (o *AdvisoryOSVObj) SetUpstream(v []string) {
+	o.Upstream = v
+}
+
 // GetWithdrawn returns the Withdrawn field value if set, zero value otherwise.
 func (o *AdvisoryOSVObj) GetWithdrawn() string {
 	if o == nil || IsNil(o.Withdrawn) {
@@ -406,6 +439,9 @@ func (o AdvisoryOSVObj) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Summary) {
 		toSerialize["summary"] = o.Summary
+	}
+	if !IsNil(o.Upstream) {
+		toSerialize["upstream"] = o.Upstream
 	}
 	if !IsNil(o.Withdrawn) {
 		toSerialize["withdrawn"] = o.Withdrawn
