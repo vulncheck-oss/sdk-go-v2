@@ -141,7 +141,7 @@ func TestSDK(t *testing.T) {
 
 			assert.NoError(t, err)
 			assert.Equal(t, http.StatusOK, httpRes.StatusCode)
-			assert.Equal(t, int32(1), res.TotalResults)
+			assert.EqualValues(t, 1, res.TotalResults)
 			assert.Equal(t, cveID, res.Vulnerabilities[0].Cve.GetId())
 		})
 

@@ -41,10 +41,9 @@ func main() {
 
   var nextCursor string
   var count int
-  var total int32
 
   nextCursor = resp.Meta.GetNextCursor()
-  total = resp.Meta.GetTotalDocuments()
+  total := resp.Meta.GetTotalDocuments()
   count += len(resp.Data)
   fmt.Printf("Total Items: %d/%d\n", count, total)
 
