@@ -4,6 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**Epoch** | Pointer to **string** | Epoch is the RPM epoch exactly as updateinfo states it, \&quot;0\&quot; included. It is omitted when the source has none, so a record without one encodes exactly as it did before the field existed. | [optional] 
 **Filename** | Pointer to **string** |  | [optional] 
 **Name** | Pointer to **string** | sort | [optional] 
 **Release** | Pointer to **string** |  | [optional] 
@@ -28,6 +29,31 @@ will change when the set of required properties is changed
 NewApiPackageWithDefaults instantiates a new ApiPackage object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
+
+### GetEpoch
+
+`func (o *ApiPackage) GetEpoch() string`
+
+GetEpoch returns the Epoch field if non-nil, zero value otherwise.
+
+### GetEpochOk
+
+`func (o *ApiPackage) GetEpochOk() (*string, bool)`
+
+GetEpochOk returns a tuple with the Epoch field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetEpoch
+
+`func (o *ApiPackage) SetEpoch(v string)`
+
+SetEpoch sets Epoch field to given value.
+
+### HasEpoch
+
+`func (o *ApiPackage) HasEpoch() bool`
+
+HasEpoch returns a boolean if a field has been set.
 
 ### GetFilename
 

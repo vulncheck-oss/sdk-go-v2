@@ -29,6 +29,7 @@ Name | Type | Description | Notes
 **References** | Pointer to [**[]ApiNVD20ReferenceExtended**](ApiNVD20ReferenceExtended.md) |  | [optional] 
 **RelatedAttackPatterns** | Pointer to [**[]ApiRelatedAttackPattern**](ApiRelatedAttackPattern.md) |  | [optional] 
 **SourceIdentifier** | Pointer to **string** |  | [optional] 
+**UpdatedAt** | Pointer to **string** |  | [optional] 
 **VcConfigurations** | Pointer to [**[]AdvisoryNVD20Configuration**](AdvisoryNVD20Configuration.md) |  | [optional] 
 **VcConfigurationsWithPlatforms** | Pointer to [**[]AdvisoryNVD20Configuration**](AdvisoryNVD20Configuration.md) | VCConfigurationsWithPlatforms is VCConfigurations with NVD-style platform (\&quot;running on\&quot;) nodes: a configuration whose product needs a platform is AND{the vulnerable node, a node of vulnerable:false platform CPEs}. Only set when at least one configuration has a platform. | [optional] 
 **VcVulnerableCPEs** | Pointer to **[]string** |  | [optional] 
@@ -681,6 +682,31 @@ SetSourceIdentifier sets SourceIdentifier field to given value.
 `func (o *ApiNVD20CVEExtended) HasSourceIdentifier() bool`
 
 HasSourceIdentifier returns a boolean if a field has been set.
+
+### GetUpdatedAt
+
+`func (o *ApiNVD20CVEExtended) GetUpdatedAt() string`
+
+GetUpdatedAt returns the UpdatedAt field if non-nil, zero value otherwise.
+
+### GetUpdatedAtOk
+
+`func (o *ApiNVD20CVEExtended) GetUpdatedAtOk() (*string, bool)`
+
+GetUpdatedAtOk returns a tuple with the UpdatedAt field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetUpdatedAt
+
+`func (o *ApiNVD20CVEExtended) SetUpdatedAt(v string)`
+
+SetUpdatedAt sets UpdatedAt field to given value.
+
+### HasUpdatedAt
+
+`func (o *ApiNVD20CVEExtended) HasUpdatedAt() bool`
+
+HasUpdatedAt returns a boolean if a field has been set.
 
 ### GetVcConfigurations
 

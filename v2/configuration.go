@@ -90,7 +90,7 @@ type Configuration struct {
 func NewConfiguration() *Configuration {
 	cfg := &Configuration{
 		DefaultHeader:    make(map[string]string),
-		UserAgent:        "OpenAPI-Generator/2.2.2/go",
+		UserAgent:        "OpenAPI-Generator/2.2.3/go",
 		Debug:            false,
 		Servers:          ServerConfigurations{
 			{
@@ -118,6 +118,30 @@ func NewConfiguration() *Configuration {
 				},
 			},
 			"BackupAPIService.V4ListBackups": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"EcosystemsAPIService.BrowsePackages": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"EcosystemsAPIService.GetEcosystem": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"EcosystemsAPIService.GetEcosystemBackup": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"EcosystemsAPIService.ListEcosystems": {
 				{
 					URL: "https://api.vulncheck.com",
 					Description: "No description provided",
@@ -214,6 +238,18 @@ func NewConfiguration() *Configuration {
 				},
 			},
 			"EndpointsAPIService.TargetIntelRescanPost": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"FilesAPIService.BatchFiles": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"FilesAPIService.GetFiles": {
 				{
 					URL: "https://api.vulncheck.com",
 					Description: "No description provided",
@@ -1690,12 +1726,6 @@ func NewConfiguration() *Configuration {
 				},
 			},
 			"IndicesAPIService.IndexInitialAccessGet": {
-				{
-					URL: "https://api.vulncheck.com",
-					Description: "No description provided",
-				},
-			},
-			"IndicesAPIService.IndexInitialAccessGitGet": {
 				{
 					URL: "https://api.vulncheck.com",
 					Description: "No description provided",
@@ -3352,6 +3382,36 @@ func NewConfiguration() *Configuration {
 				},
 			},
 			"NvdAPIService.NvdSourceGet": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"PackagesAPIService.BatchPackages": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"PackagesAPIService.GetPackage": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"ServiceAPIService.GetOpenApi": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"ServiceAPIService.GetStatus": {
+				{
+					URL: "https://api.vulncheck.com",
+					Description: "No description provided",
+				},
+			},
+			"VulnerabilitiesAPIService.ListVulnerabilityPackages": {
 				{
 					URL: "https://api.vulncheck.com",
 					Description: "No description provided",

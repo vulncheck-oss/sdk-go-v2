@@ -12,7 +12,534 @@ externalDocs:
   url: ""
 servers:
 - url: https://api.vulncheck.com
+tags:
+- description: "Catalog, and the raw dataset export of each ecosystem, as a cursor\
+    \ walk or an offline copy."
+  name: ecosystems
+- description: Package-version lookups by purl or artifact checksum.
+  name: packages
+- description: File-hash lookups and per-package file inventories.
+  name: files
+- description: Reverse lookup from a vulnerability ID to the package versions it affects.
+  name: vulnerabilities
+- description: Product spec and health.
+  name: service
 paths:
+  /package-intel/v1/ecosystems:
+    get:
+      description: |
+        One row per ecosystem. Readable with any valid token, without the Package Intelligence role: unentitled callers get the catalog with `entitled: false` on every row. Discovery is marketing; data is product.
+
+        `package_count` and `last_published` are read from each ecosystem's index and refreshed every ten minutes. An ecosystem listed without data (`package_lookup: later`, no `package_count`) is in the catalog so a lookup against it answers `covered: false` rather than an error.
+      operationId: listEcosystems
+      parameters:
+      - explode: true
+        in: query
+        name: kind
+        required: false
+        schema:
+          $ref: '#/components/schemas/EcosystemKind'
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/listEcosystems_200_response'
+          description: The catalog.
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+      security:
+      - Bearer: []
+      servers:
+      - url: https://api.vulncheck.com
+      summary: List covered ecosystems with their features and freshness
+      tags:
+      - ecosystems
+      x-availability: ga
+      x-entitlement: none
+  /package-intel/v1/ecosystems/{eco}:
+    get:
+      description: "The catalog row plus, for distros, the releases the range records\
+        \ cover. Any valid token; aliases (`almalinux`, `rhel`, `opensuse`, `cbl-mariner`,\
+        \ …) resolve to the catalog id."
+      operationId: getEcosystem
+      parameters:
+      - $ref: '#/components/parameters/Eco'
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getEcosystem_200_response'
+          description: The ecosystem.
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "422":
+          $ref: '#/components/responses/UnsupportedEcosystem'
+      security:
+      - Bearer: []
+      servers:
+      - url: https://api.vulncheck.com
+      summary: One ecosystem in full
+      tags:
+      - ecosystems
+      x-availability: ga
+      x-entitlement: none
+  /package-intel/v1/ecosystems/{eco}/backup:
+    get:
+      description: |
+        The files of the ecosystem's published backup, signed: what the browse walks, as one `packages` part per file, with its checksum and when it was published. The URLs expire at `url_expires`; ask again for fresh ones. Signed the way `/v3/backup/{index}` signs, and the issuance is audited the same way. An ecosystem the catalog lists with `features.browse: false` has no dataset to copy yet and answers `404`, as does one whose copy is not published yet.
+      operationId: getEcosystemBackup
+      parameters:
+      - $ref: '#/components/parameters/Eco'
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupResponse'
+          description: The backup.
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "402":
+          $ref: '#/components/responses/PaymentRequired'
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: "The ecosystem is in the catalog but has no published backup;\
+            \ `errors[]` says whether there is no dataset yet or no copy of it yet."
+        "422":
+          $ref: '#/components/responses/UnsupportedEcosystem'
+      security:
+      - Bearer: []
+      servers:
+      - url: https://api.vulncheck.com
+      summary: The signed offline copy of one dataset
+      tags:
+      - ecosystems
+      x-availability: ga
+      x-entitlement: package-intel
+  /package-intel/v1/ecosystems/{eco}/packages:
+    get:
+      description: |
+        The raw dataset export, a page at a time: a cursor walk over the ecosystem's stored package documents exactly as the dataset stores them (`StoredPackage`, the vulncheck/feeds record), the same documents `GET /ecosystems/{eco}/backup` ships whole. This is not the lookup's canonical record and is not meant to be parsed as one: `purl` is a list of spellings, vulnerabilities are the stored `cves[]` and `vulnerabilities[]`, and there is no `reputation`. For a version's canonical record, call `GET /packages?purl=` with the document's first purl. `limit` up to 1,000, `_meta.next_cursor` to continue; absent once the walk is over. A page can hold fewer records than `limit` with `_meta.truncated: true` (more follow), or more than `limit`: records that sort equally are never split across pages, so a walk neither repeats nor skips. There is no `page=` parameter and no deep-offset ceiling to explain: anyone who wants everything takes the backup.
+
+        Filters narrow the walk: `name` (exact, case folded where the registry folds), `cve` (exact), `namespace` (language ecosystems: the purl namespace, such as a Maven group or an npm scope), `release` (OS ecosystems: a release id as `GET /ecosystems/{eco}` lists it, matched on the purl's `distro=` qualifier or, where the dataset's purls carry none, on the version's dist tag, so `release=9` finds Rocky's `.el9` builds; any other value is a `400` naming the accepted ones), `arch` (the purl's `arch=`), `updated_since`. An ecosystem the catalog lists with `features.browse: false` has no dataset to browse yet and answers `404`.
+      operationId: browsePackages
+      parameters:
+      - $ref: '#/components/parameters/Eco'
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      - description: Exact package name after canonicalization.
+        explode: true
+        in: query
+        name: name
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: "Exact package namespace (Maven group, npm scope, Go module host\
+          \ path). Language ecosystems only."
+        explode: true
+        in: query
+        name: namespace
+        required: false
+        schema:
+          type: string
+        style: form
+      - $ref: '#/components/parameters/Cve'
+      - $ref: '#/components/parameters/Release'
+      - $ref: '#/components/parameters/Arch'
+      - $ref: '#/components/parameters/UpdatedSince'
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrowsePageResponse'
+          description: "A page of the dataset's stored documents, raw."
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "402":
+          $ref: '#/components/responses/PaymentRequired'
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: The ecosystem is in the catalog but has no dataset to browse
+            yet (`features.browse` is false).
+        "422":
+          $ref: '#/components/responses/UnsupportedEcosystem'
+      security:
+      - Bearer: []
+      servers:
+      - url: https://api.vulncheck.com
+      summary: "Walk one ecosystem's dataset, the stored documents raw"
+      tags:
+      - ecosystems
+      x-availability: ga
+      x-entitlement: package-intel
+  /package-intel/v1/files:
+    get:
+      description: |
+        Three modes on one path:
+
+        * `hash=` – one file record: the package versions that ship this file, each with its path, the vulnerabilities the file evidences, and the evidence explaining why. This is the "deep scan" a from-source distro builder runs over every extracted file.
+        * `purl=` – every file record whose `matches[]` include that package version: the inventory question. One package version's files fit in one answer; it is not paginated.
+        * `cve=` alone – every file record that evidences the CVE, a page at a time in `git_blob_sha1` order: `limit` records (100 by default, 1,000 at most), then `cursor=` from `_meta.next_cursor` until it is absent. `_meta.limit` is present only in this mode.
+
+        `hash` and `purl` are mutually exclusive. `cve` and `ecosystem` also narrow a lookup by hash or purl: a record keeps only the matches that name the CVE, or sit in the ecosystem, and is left out when none do; a kept match keeps every vulnerability it evidences. `cursor` and `limit` belong to the `cve=` mode and are refused on a lookup. The dataset is rebuilt whole, so there is no per-record `updated_since`: `_meta.dataset.generated_at` dates the whole of it.
+
+        The algorithm is inferred from length (32 hex MD5, 40 SHA-1, 64 SHA-256, 128 SHA-512); plain SHA-1 and Git blob SHA-1 cannot be told apart, so both columns are searched and the record says which matched.
+      operationId: getFiles
+      parameters:
+      - $ref: '#/components/parameters/Hash'
+      - $ref: '#/components/parameters/Algorithm'
+      - $ref: '#/components/parameters/Purl'
+      - $ref: '#/components/parameters/Tier'
+      - description: "Alone, the CVE to browse; with `hash` or `purl`, keep only the\
+          \ matches naming it. Case-insensitive."
+        explode: true
+        in: query
+        name: cve
+        required: false
+        schema:
+          pattern: "^CVE-\\d{4}-\\d{4,}$"
+          type: string
+        style: form
+      - description: "Keep only the matches in this ecosystem, one of `_meta.dataset.ecosystems`;\
+          \ any other is a `400`."
+        explode: true
+        in: query
+        name: ecosystem
+        required: false
+        schema:
+          $ref: '#/components/schemas/EcosystemId'
+        style: form
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileLookupResponse'
+          description: "File records; in the `cve=` mode, one page of them."
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "402":
+          $ref: '#/components/responses/PaymentRequired'
+      security:
+      - Bearer: []
+      servers:
+      - url: https://api.vulncheck.com
+      summary: "File records by hash, by purl, or by CVE"
+      tags:
+      - files
+      x-availability: eoy
+      x-entitlement: package-intel
+  /package-intel/v1/files/batch:
+    post:
+      description: "A keyed lookup, so cost is flat. Values are hex and case-insensitive;\
+        \ mixed algorithms are allowed. Misses are listed in `_meta.unmatched[]` so\
+        \ a scanning harness can count unknowns."
+      operationId: batchFiles
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FileBatchRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileBatchResponse'
+          description: Matched file records.
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "402":
+          $ref: '#/components/responses/PaymentRequired'
+      security:
+      - Bearer: []
+      servers:
+      - url: https://api.vulncheck.com
+      summary: "Up to 10,000 file hashes in one request"
+      tags:
+      - files
+      x-availability: eoy
+      x-entitlement: package-intel
+  /package-intel/v1/openapi.json:
+    get:
+      description: "The product's own spec; source for the SDK, CLI, MCP server and\
+        \ docs."
+      operationId: getOpenApi
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+          description: The OpenAPI document.
+      security: []
+      servers:
+      - url: https://api.vulncheck.com
+      summary: This document
+      tags:
+      - service
+      x-availability: ga
+      x-entitlement: none
+  /package-intel/v1/packages:
+    get:
+      description: |
+        Exactly one of `purl` or `hash`, else `400`. By purl the record for that version. By hash the record whose `artifacts[]` carries that checksum, with the matching artifact flagged `matched: true`; the hash is searched across every language ecosystem at once, and `_meta.query` echoes the digest lowercased and the algorithm given or inferred from its length. A 64-character digest is searched as SHA-256 and BLAKE2b-256 unless `algorithm` names one. Which checksums a registry publishes varies (see `Hashes`), so a miss by hash says nothing about the version by purl.
+
+        Purls are canonicalized before matching and the canonical form is echoed in `_meta.query`: Go versions with or without the `v` prefix, PEP 503 names for PyPI, case-insensitive npm names, namespace aliases (`almalinux`, `cbl-mariner`, `rhel`), `#subpath` stripped, unknown qualifiers ignored and listed.
+
+        An empty result is never silent: `_meta.decided` says whether `data` holds the answer for this version, `_meta.match` how it was known (`exact`, a stored document; `package`, the package without this version as a document, which for a distro is still decided from its release's range statements and for a language ecosystem is not), and `_meta.coverage` whether the ecosystem and release are covered at all. Branch on `decided`: a clean result is `decided: true` with an empty `vulnerabilities[]`.
+      operationId: getPackage
+      parameters:
+      - $ref: '#/components/parameters/Purl'
+      - $ref: '#/components/parameters/Hash'
+      - $ref: '#/components/parameters/Algorithm'
+      - $ref: '#/components/parameters/Release'
+      - $ref: '#/components/parameters/Arch'
+      - description: Resolve the purl as a source or a binary package name when the
+          ecosystem distinguishes them (Debian source versus Rocky binary).
+        explode: true
+        in: query
+        name: package_type
+        required: false
+        schema:
+          enum:
+          - source
+          - binary
+          type: string
+        style: form
+      - description: "The statuses to include in `vulnerabilities[]` (see `VulnerabilityStatus`),\
+          \ sent as one comma-separated value (`status=affected,fixed`); `affected`\
+          \ and `under_investigation` by default; `fixed` for the CVEs a fix at or\
+          \ below this version resolves (a distro statement; a language row is always\
+          \ `affected`); `all` for everything. Any other value is a `400`."
+        explode: false
+        in: query
+        name: status
+        required: false
+        schema:
+          items:
+            $ref: '#/components/schemas/StatusFilter'
+          type: array
+        style: form
+      - description: "The paid channels the caller can install from, sent as one comma-separated\
+          \ value (`entitlements=ubuntu-pro,freexian-elts`): a product (`ubuntu-pro`,\
+          \ every channel under it) or a channel id (`ubuntu-pro:esm-infra`, `ubuntu-pro:esm-apps`,\
+          \ `freexian-elts`), as `remediations[].entitlement` spells them; their fixes\
+          \ then count toward `fixed_version` and `upgrade[]`. The channel ids an\
+          \ ecosystem sells are `entitlements[]` on its `GET /ecosystems/{eco}` row;\
+          \ a product is the part before the colon."
+        explode: false
+        in: query
+        name: entitlements
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageLookupResponse'
+          description: "The package-version records that answer, always an array:\
+            \ one when `_meta.decided` is true, none otherwise, with `_meta.match`\
+            \ saying how the version was known."
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "402":
+          $ref: '#/components/responses/PaymentRequired'
+        "422":
+          $ref: '#/components/responses/UnsupportedEcosystem'
+      security:
+      - Bearer: []
+      servers:
+      - url: https://api.vulncheck.com
+      summary: One package version by purl or by artifact checksum
+      tags:
+      - packages
+      x-availability: ga
+      x-entitlement: package-intel
+  /package-intel/v1/packages/batch:
+    post:
+      description: |
+        Each purl is its own search, so purls cap at 100. `data[]` holds the matched records; `_meta.total_submitted`, `_meta.matched` and `_meta.unmatched[]` account for every input, so a caller never has to diff its input against the response.
+
+        One batch's answers hold at most 150,000 vulnerabilities in all; past that the batch is a `400` `batch_too_large`, and the caller sends fewer purls per request. An old Debian kernel image alone answers about 10,700.
+
+        A purl that cannot be read is a `400` for the batch and one outside the covered ecosystems a `422`, naming the purl, as on `GET /packages`; only a covered ecosystem's miss lands in `unmatched[]`. `hashes[]` are artifact checksums, up to 1,000, looked up as `GET /packages?hash=` does in one search per ecosystem; `algorithm` applies to all of them, else each is inferred from its length. A hash that is not a digest is a `400` for the batch. `data[]` holds the purls' records then the hashes'; `unmatched[]` the purls then the hashes, as submitted.
+      operationId: batchPackages
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PackageBatchRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageBatchResponse'
+          description: Matched package versions.
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "402":
+          $ref: '#/components/responses/PaymentRequired'
+        "422":
+          $ref: '#/components/responses/UnsupportedEcosystem'
+      security:
+      - Bearer: []
+      servers:
+      - url: https://api.vulncheck.com
+      summary: Up to 100 purls in one request
+      tags:
+      - packages
+      x-availability: ga
+      x-entitlement: package-intel
+  /package-intel/v1/status:
+    get:
+      description: |
+        Separate from the platform `/status`, so a dataset problem shows here and not as "the API is down". One row per catalog ecosystem plus `files`. A row is `planned` when nothing produces its dataset yet (`centos`, which purls name but no range writer exists for), `missing` when the dataset holds nothing, `unknown` when it holds data but no publication time (a feed nobody runs looks like this), `stale` when it was last published more than seven days ago, else `ok`. A row that is loaded but cannot answer one of its modes keeps its status and names the mode in `unavailable_modes` (`cve` on `files` when the dataset was loaded by a tool that predates the CVE index, so `GET /files?cve=` answers `503` until it is loaded again with the current tool). An ecosystem row carries `backup_published`, when the copy `GET /ecosystems/{eco}/backup` signs was generated, absent when none is published; the row's status measures the live dataset, never the copy. The product is `down` when the catalog cannot be read or no dataset is `ok` (a `503`), `degraded` when any counted row is not `ok`, has an unavailable mode, or is late for its backup (a copy older than seven days, or none while the catalog row says `features.browse: true`; still a `200`, so a probe does not flap on one ecosystem), else `ok`; a `planned` row is listed, not counted. `degraded_by` says why: the rows that are counted and not `ok`, have an unavailable mode or are late for their backup, or `catalog` when the catalog could not be read, and `[]` when the product is `ok`. A row listed there that is `ok` with no `unavailable_modes` is late for its backup.
+      operationId: getStatus
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getStatus_200_response'
+          description: Healthy or degraded.
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/getStatus_200_response'
+          description: The product is down; the body still lists every dataset.
+      security: []
+      servers:
+      - url: https://api.vulncheck.com
+      summary: Product health
+      tags:
+      - service
+      x-availability: ga
+      x-entitlement: none
+  /package-intel/v1/vulnerabilities/{id}/packages:
+    get:
+      description: |
+        `id` is a CVE id (aliases come later, with `_meta.resolved_id`). One record per package and what the CVE states for it, not one per affected version: a distro row states a range per release, so the response paginates through kernel-sized CVEs, and the forward lookup (`/packages?purl=`) decides any one version. The route reads thin per-CVE reverse indexes, never the live package indices: the distro ecosystems answer today, and a language ecosystem answers in the same shape as soon as fetchsvc publishes its reverse index, listed in `_meta.coverage` as `covered: false` until then. Filtering on `ecosystem` is encouraged for large CVEs.
+      operationId: listVulnerabilityPackages
+      parameters:
+      - description: "A CVE id, in either case; anything else is a `400`."
+        explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          pattern: "^[Cc][Vv][Ee]-\\d{4}-\\d{4,}$"
+          type: string
+        style: simple
+      - description: "The ecosystems to search, as catalog ids (`GET /ecosystems`)\
+          \ sent as one comma-separated value (`ecosystem=ubuntu,debian`); every one\
+          \ asked for is reported in `_meta.coverage`, covered or not. Any other value\
+          \ is a `400`."
+        explode: false
+        in: query
+        name: ecosystem
+        required: false
+        schema:
+          items:
+            $ref: '#/components/schemas/EcosystemId'
+          type: array
+        style: form
+      - $ref: '#/components/parameters/Release'
+      - description: "The statuses to list, sent as one comma-separated value (`status=affected,fixed`);\
+          \ `affected` and `under_investigation` by default; `all` for everything."
+        explode: false
+        in: query
+        name: status
+        required: false
+        schema:
+          items:
+            $ref: '#/components/schemas/StatusFilter'
+          type: array
+        style: form
+      - description: "As `GET /packages`' `entitlements`, sent as one comma-separated\
+          \ value."
+        explode: false
+        in: query
+        name: entitlements
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - description: '`true` for one row per binary package instead of per source
+          package (distros).'
+        explode: true
+        in: query
+        name: binary
+        required: false
+        schema:
+          type: boolean
+        style: form
+      - $ref: '#/components/parameters/Cursor'
+      - $ref: '#/components/parameters/Limit'
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReverseLookupResponse'
+          description: A page of affected package versions.
+        "400":
+          $ref: '#/components/responses/BadRequest'
+        "401":
+          $ref: '#/components/responses/Unauthorized'
+        "402":
+          $ref: '#/components/responses/PaymentRequired'
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: No vulnerability with that ID or alias is indexed.
+      security:
+      - Bearer: []
+      servers:
+      - url: https://api.vulncheck.com
+      summary: "Every package a vulnerability affects, across all ecosystems"
+      tags:
+      - vulnerabilities
+      x-availability: ga
+      x-entitlement: package-intel
   /rest/json/cpematch/2.0:
     get:
       description: |-
@@ -1080,6 +1607,7 @@ paths:
           - ntp
           - nuclei
           - nuget
+          - nvd-cpe-dictionary
           - nvidia
           - nz-advisories
           - octopus-deploy
@@ -60262,245 +60790,6 @@ paths:
       summary: Return vulnerability data stored in index "initial-access-community"
       tags:
       - indices
-  /v3/index/initial-access-git:
-    get:
-      description: |
-        ### Overview
-        This endpoint allows you to retrieve a paginated list of all documents from the initial-access-git index. \
-        By default, a maximum of 100 documents are shown per page.
-
-        **Index Description:** Available only as a backup, not as queryable records: the Initial Access detection artifacts hosted on git.vulncheck.com, offered only to licensed subscribers of VulnCheck Initial Access Intelligence. The initial-access index holds the per-CVE records that list these artifacts.
-
-        ### Paging Over Large Data (cursor)
-        In order to allow users to iterate over large index datasets, this endpoint provides a server-side
-        "cursor" mechanism. To use the cursor, first call `GET /index/initial-access-git?start_cursor`, the response will
-        have a `next_cursor` id that clients will need to pass as a query parameter to the next request like
-        `GET /index/initial-access-git?cursor=<next_cursor_id>`
-      operationId: index_initial-access-git_get
-      parameters:
-      - description: set the page number of the response
-        explode: true
-        in: query
-        name: page
-        required: false
-        schema:
-          type: integer
-        style: form
-      - description: limit the number of findings in the response
-        explode: true
-        in: query
-        name: limit
-        required: false
-        schema:
-          type: integer
-        style: form
-      - description: continue server-side paging using a cursor id
-        explode: true
-        in: query
-        name: cursor
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: request server-side paging
-        explode: true
-        in: query
-        name: start_cursor
-        required: false
-        schema:
-          enum:
-          - "true"
-          type: string
-        style: form
-      - description: direction of the sort
-        explode: true
-        in: query
-        name: order
-        required: false
-        schema:
-          enum:
-          - asc
-          - desc
-          type: string
-        style: form
-      - description: field by which to sort the results
-        explode: true
-        in: query
-        name: sort
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a CVE ID to search with.
-        explode: true
-        in: query
-        name: cve
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a vulnerability alias to search with.
-        explode: true
-        in: query
-        name: alias
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an IAVA ID to search with.
-        explode: true
-        in: query
-        name: iava
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a JVNDB ID to search with.
-        explode: true
-        in: query
-        name: jvndb
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an ILVN ID to search with.
-        explode: true
-        in: query
-        name: ilvn
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a threat actor name to search with.
-        explode: true
-        in: query
-        name: threat_actor
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a MITRE ID to search with.
-        explode: true
-        in: query
-        name: mitre_id
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a MISP ID to search with.
-        explode: true
-        in: query
-        name: misp_id
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a ransomeware family name to search with.
-        explode: true
-        in: query
-        name: ransomware
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a botnet name to search with.
-        explode: true
-        in: query
-        name: botnet
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a published date
-        explode: true
-        in: query
-        name: published
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an exact published date to filter with.
-        explode: true
-        in: query
-        name: date
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a starting 'updated-at' date to filter with.
-        explode: true
-        in: query
-        name: updatedAtStartDate
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an ending 'updated-at' date to filter with.
-        explode: true
-        in: query
-        name: updatedAtEndDate
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a starting last modified date to filter with.
-        explode: true
-        in: query
-        name: lastModStartDate
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an ending last modified date to filter with.
-        explode: true
-        in: query
-        name: lastModEndDate
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify a starting published date to filter with.
-        explode: true
-        in: query
-        name: pubStartDate
-        required: false
-        schema:
-          type: string
-        style: form
-      - description: Specify an ending published date to filter with.
-        explode: true
-        in: query
-        name: pubEndDate
-        required: false
-        schema:
-          type: string
-        style: form
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/render.ResponseWithMetadata-array_api_InitialAccess-paginate_Pagination'
-          description: OK
-        "404":
-          content:
-            application/json:
-              schema:
-                type: string
-          description: Not Found
-        "500":
-          content:
-            application/json:
-              schema:
-                type: string
-          description: Internal Server Error
-      security:
-      - Bearer: []
-      servers:
-      - url: https://api.vulncheck.com
-      summary: Return vulnerability data stored in index "initial-access-git"
-      tags:
-      - indices
   /v3/index/intel:
     get:
       description: |
@@ -116979,6 +117268,14 @@ paths:
         schema:
           type: string
         style: form
+      - description: "Alert category, e.g. bruteforcing"
+        explode: true
+        in: query
+        name: category
+        required: false
+        schema:
+          type: string
+        style: form
       - description: Specify an exact published date to filter with.
         explode: true
         in: query
@@ -117182,6 +117479,14 @@ paths:
         explode: true
         in: query
         name: cidr
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: "Alert category, e.g. bruteforcing"
+        explode: true
+        in: query
+        name: category
         required: false
         schema:
           type: string
@@ -117393,6 +117698,14 @@ paths:
         schema:
           type: string
         style: form
+      - description: "Alert category, e.g. bruteforcing"
+        explode: true
+        in: query
+        name: category
+        required: false
+        schema:
+          type: string
+        style: form
       - description: Specify an exact published date to filter with.
         explode: true
         in: query
@@ -117600,6 +117913,14 @@ paths:
         schema:
           type: string
         style: form
+      - description: "Alert category, e.g. bruteforcing"
+        explode: true
+        in: query
+        name: category
+        required: false
+        schema:
+          type: string
+        style: form
       - description: Specify an exact published date to filter with.
         explode: true
         in: query
@@ -117803,6 +118124,14 @@ paths:
         explode: true
         in: query
         name: cidr
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: "Alert category, e.g. bruteforcing"
+        explode: true
+        in: query
+        name: category
         required: false
         schema:
           type: string
@@ -125760,14 +126089,21 @@ paths:
       description: "Queues fresh scans of up to 25 targets. Each target is a public\
         \ IPv4 CIDR from /24 to /32 (a bare address means /32), a list of ports and\
         \ a-b port ranges, and a transport (tcp or udp); UDP ports the scanner has\
-        \ no probe for are skipped. A target may cover at most 16,776,960 ip:port\
-        \ pairs (a /24 on all ports), and a request at most 50,330,880 (three of them).\
-        \ Quota is counted in ip:port pairs. The request is asynchronous and gets\
-        \ one id: rows produced by the rescan reach the target-intel index with the\
-        \ next daily export, with scan_id set to that id. Each target reports whether\
-        \ it was queued under this request, deduplicated (the same organization requested\
-        \ it within the last 24 hours, and its scan_id names that earlier request)\
-        \ or ineligible. Requires the Target Intel subscription; trials are not eligible."
+        \ no probe for are skipped. A single-address tcp target may also list up to\
+        \ 64 hostnames: each is grabbed on the address as a virtual host, sent as\
+        \ the TLS SNI and HTTP Host beside the plain grab. Limitation: those per-hostname\
+        \ results are scanned and stored but not yet exported to the target-intel\
+        \ index, so GET /index/target-intel?scan_id=<id> returns only the plain grab\
+        \ of a named target, and the target's status is completed on that row alone.\
+        \ A target may cover at most 16,776,960 ip:port pairs (a /24 on all ports),\
+        \ and a request at most 50,330,880 (three of them). Quota is counted in ip:port\
+        \ pairs; hostnames are free. The request is asynchronous and gets one id:\
+        \ rows produced by the rescan reach the target-intel index with the next daily\
+        \ export, with scan_id set to that id. Each target reports whether it was\
+        \ queued under this request, deduplicated (the same organization requested\
+        \ it, with the same hostnames, within the last 24 hours, and its scan_id names\
+        \ that earlier request) or ineligible. Requires the Target Intel subscription;\
+        \ trials are not eligible."
       operationId: target-intel_rescan_post
       requestBody:
         content:
@@ -125897,6 +126233,16 @@ paths:
         explode: true
         in: query
         name: cve_id
+        required: false
+        schema:
+          type: string
+        style: form
+      - description: "Filter by a CVE, an ID a source gives the vulnerability (e.g.\
+          \ 'GHSA-jfh8-c2jp-5v3q', 'KB5034441') or its nickname (e.g. 'Log4Shell');\
+          \ comma-separated. A value that is none of these returns 400"
+        explode: true
+        in: query
+        name: alias
         required: false
         schema:
           type: string
@@ -126227,7 +126573,3395 @@ paths:
       tags:
       - backup
 components:
+  parameters:
+    Algorithm:
+      description: "Override the length-based inference; must fit the digest's length,\
+        \ else `400`. SHA-256 and BLAKE2b-256 share a length; both are searched unless\
+        \ one is named here."
+      explode: true
+      in: query
+      name: algorithm
+      required: false
+      schema:
+        $ref: '#/components/schemas/HashAlgorithm'
+      style: form
+    Arch:
+      description: "Narrow `artifacts[]` to one architecture."
+      explode: true
+      in: query
+      name: arch
+      required: false
+      schema:
+        type: string
+      style: form
+    Cursor:
+      description: Opaque cursor from `_meta.next_cursor`.
+      explode: true
+      in: query
+      name: cursor
+      required: false
+      schema:
+        type: string
+      style: form
+    Cve:
+      description: Only records associated with this CVE.
+      explode: true
+      in: query
+      name: cve
+      required: false
+      schema:
+        pattern: "^CVE-\\d{4}-\\d{4,}$"
+        type: string
+      style: form
+    Eco:
+      description: "Ecosystem id (the purl type for language ecosystems, the purl\
+        \ namespace for distros), or an alias of one (`almalinux`, `rhel`, `opensuse`,\
+        \ `cbl-mariner`, …), which resolves to the id. See `EcosystemId`; an unknown\
+        \ one is a `422` naming it, not a `400`."
+      explode: false
+      in: path
+      name: eco
+      required: true
+      schema:
+        type: string
+      style: simple
+    Hash:
+      description: A hex digest. Algorithm inferred from length unless `algorithm`
+        is given. Case-insensitive.
+      explode: true
+      in: query
+      name: hash
+      required: false
+      schema:
+        pattern: "^[0-9a-fA-F]{32}$|^[0-9a-fA-F]{40}$|^[0-9a-fA-F]{64}$|^[0-9a-fA-F]{128}$"
+        type: string
+      style: form
+    Limit:
+      explode: true
+      in: query
+      name: limit
+      required: false
+      schema:
+        default: 100
+        maximum: 1000
+        minimum: 1
+        type: integer
+      style: form
+    Purl:
+      description: "A versioned Package URL. Canonicalized before matching; the canonical\
+        \ form is echoed in `_meta.query`. Two qualifiers are read on a distro purl,\
+        \ `distro=` (the release, spelled `<distro>-<number>` as `debian-12` or `rhel-9.2`;\
+        \ a codename names no release. A version that carries a release tail, `~deb12u1`,\
+        \ `.el9`, `.fc35`, is placed by the tail, so a `distro=` naming another release,\
+        \ or none, is ignored and listed in `_meta.query.ignored_qualifiers`; the\
+        \ conformance table says when the qualifier is needed) and `upstream=` (the\
+        \ source package a binary was built from). On an rpm purl `epoch=` is read\
+        \ too and folded into the compared version (`epoch=1` on `3.0.7-27.el9` compares\
+        \ as `1:3.0.7-27.el9`; a deb or apk epoch lives inside the version, so there\
+        \ the qualifier is not read). Every other qualifier is ignored and listed\
+        \ in `_meta.query.ignored_qualifiers`."
+      explode: true
+      in: query
+      name: purl
+      required: false
+      schema:
+        type: string
+      style: form
+    Release:
+      description: "A distro release, spelled as `GET /ecosystems/{eco}` lists it\
+        \ in `releases[].id` and as `ecosystem_detail.release` returns it: the number\
+        \ (`12`, `9`, `22.04`, `3.20`), `leap-15.6` for openSUSE Leap, `rolling` for\
+        \ a rolling distro. Codenames (`bookworm`) and dist tags (`el9`) are not releases;\
+        \ a value the ecosystem does not list is a `400` naming the accepted ones,\
+        \ never an empty page. On `/packages` it overrides the purl's `distro=` qualifier\
+        \ and version tail."
+      explode: true
+      in: query
+      name: release
+      required: false
+      schema:
+        type: string
+      style: form
+      x-go-name: ReleaseParam
+    Tier:
+      description: "The evidence tiers to read (see `TierFilter`), sent as one comma-separated\
+        \ value (`tier=fix-commit,version-diff`); `fix-commit` and `distro-patch`\
+        \ by default; `all` for every tier. `_meta.tiers` echoes what was read."
+      explode: false
+      in: query
+      name: tier
+      required: false
+      schema:
+        items:
+          $ref: '#/components/schemas/TierFilter'
+        type: array
+      style: form
+    UpdatedSince:
+      description: Only records updated at or after this time.
+      explode: true
+      in: query
+      name: updated_since
+      required: false
+      schema:
+        format: date-time
+        type: string
+      style: form
+  responses:
+    BadRequest:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+      description: "Invalid parameters (for example both `purl` and `hash`, or a batch\
+        \ over its cap)."
+    PaymentRequired:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+      description: The token lacks the Package Intelligence entitlement.
+    Unauthorized:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+      description: Missing or invalid token.
+    UnsupportedEcosystem:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+      description: "The purl type or namespace, or the `eco` path segment, is not\
+        \ one VulnCheck covers. `errors[]` names it and points at `/ecosystems`."
   schemas:
+    AffectedRange:
+      description: "The range that decided the status, as the distro states it."
+      example:
+        introduced: introduced
+        last_affected: last_affected
+        fixed: fixed
+      properties:
+        fixed:
+          description: "The version the range ends at, null when it is open."
+          nullable: true
+          type: string
+        introduced:
+          type: string
+        last_affected:
+          description: The last version known affected when no fix exists.
+          type: string
+      required:
+      - fixed
+      - introduced
+      x-go-type: packageintel.AffectedRange
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    Artifact:
+      description: "One file the version ships, with the checksums the registry publishes\
+        \ for it: a hash= lookup matches against these."
+      example:
+        reference: reference
+        filename: filename
+        kind: binary
+        hashes:
+          key: hashes
+        matched: true
+        url: url
+      properties:
+        filename:
+          type: string
+        hashes:
+          additionalProperties:
+            type: string
+          description: "Keyed by algorithm as the registry names it: md5, sha1, sha256,\
+            \ sha512, blake2b-256."
+        kind:
+          description: "Binary or source, as the dataset files it."
+          enum:
+          - binary
+          - source
+          type: string
+        matched:
+          description: Set on the artifact a hash= lookup matched.
+          type: boolean
+        reference:
+          description: The VCS reference of a repository artifact.
+          type: string
+        url:
+          type: string
+      required:
+      - hashes
+      - kind
+      x-go-type: packageintel.Artifact
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    Backup:
+      description: "GET /ecosystems/{eco}/backup's data: one dataset's offline copy."
+      example:
+        ecosystem: ecosystem
+        generated_at: 2000-01-23T04:56:07.000+00:00
+        parts:
+        - date_added: 2000-01-23T04:56:07.000+00:00
+          filename: filename
+          sha256: sha256
+          name: name
+          url_cloudfront: url_cloudfront
+          url_expires: 2000-01-23T04:56:07.000+00:00
+          url: url
+        - date_added: 2000-01-23T04:56:07.000+00:00
+          filename: filename
+          sha256: sha256
+          name: name
+          url_cloudfront: url_cloudfront
+          url_expires: 2000-01-23T04:56:07.000+00:00
+          url: url
+      properties:
+        ecosystem:
+          type: string
+        generated_at:
+          description: When the newest part was published.
+          format: date-time
+          type: string
+        parts:
+          items:
+            $ref: '#/components/schemas/BackupPart'
+          type: array
+      required:
+      - ecosystem
+      - generated_at
+      - parts
+      x-go-type: packageintel.Backup
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    BackupPart:
+      description: "One file of the copy, signed."
+      example:
+        date_added: 2000-01-23T04:56:07.000+00:00
+        filename: filename
+        sha256: sha256
+        name: name
+        url_cloudfront: url_cloudfront
+        url_expires: 2000-01-23T04:56:07.000+00:00
+        url: url
+      properties:
+        date_added:
+          format: date-time
+          type: string
+        filename:
+          type: string
+        name:
+          type: string
+        sha256:
+          type: string
+        url:
+          description: Signed and expires at URLExpires.
+          type: string
+        url_cloudfront:
+          type: string
+        url_expires:
+          format: date-time
+          type: string
+      required:
+      - date_added
+      - filename
+      - name
+      - sha256
+      - url
+      - url_expires
+      x-go-type: packageintel.BackupPart
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    BackupResponse:
+      allOf:
+      - $ref: '#/components/schemas/Envelope'
+      - properties:
+          _meta:
+            $ref: '#/components/schemas/Meta'
+          data:
+            $ref: '#/components/schemas/Backup'
+      description: BackupResponse
+      example:
+        data:
+          ecosystem: ecosystem
+          generated_at: 2000-01-23T04:56:07.000+00:00
+          parts:
+          - date_added: 2000-01-23T04:56:07.000+00:00
+            filename: filename
+            sha256: sha256
+            name: name
+            url_cloudfront: url_cloudfront
+            url_expires: 2000-01-23T04:56:07.000+00:00
+            url: url
+          - date_added: 2000-01-23T04:56:07.000+00:00
+            filename: filename
+            sha256: sha256
+            name: name
+            url_cloudfront: url_cloudfront
+            url_expires: 2000-01-23T04:56:07.000+00:00
+            url: url
+        _meta:
+          total_documents: 6
+          timestamp: 2000-01-23T04:56:07.000+00:00
+        _benchmark: 0.8008281904610115
+    BatchMeta:
+      description: "The batch's _meta: every submitted purl and hash is accounted\
+        \ for, matched in data, the rest in Unmatched, so a caller never diffs its\
+        \ input against the response."
+      example:
+        total_documents: 1
+        undetermined:
+          key:
+          - undetermined
+          - undetermined
+        total_submitted: 5
+        matched: 6
+        unmatched:
+        - unmatched
+        - unmatched
+        timestamp: 2000-01-23T04:56:07.000+00:00
+      properties:
+        matched:
+          description: distinct purls and hashes that answered a record
+          type: integer
+        timestamp:
+          format: date-time
+          type: string
+        total_documents:
+          description: package records returned
+          type: integer
+        total_submitted:
+          description: "purls and hashes submitted, duplicates included"
+          type: integer
+        undetermined:
+          additionalProperties:
+            items:
+              type: string
+          description: "Undetermined lists, per matched purl, the CVEs whose statement\
+            \ could not be compared with its version; as Metadata.Undetermined, never\
+            \ clean."
+        unmatched:
+          description: "distinct purls and hashes, as submitted, that nothing answered"
+          items:
+            type: string
+          type: array
+      required:
+      - matched
+      - timestamp
+      - total_documents
+      - total_submitted
+      - unmatched
+      x-go-type: packageintel.BatchMetadata
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    BrowseMeta:
+      description: "The browse's _meta: the page and how to continue."
+      example:
+        next_cursor: next_cursor
+        total_documents: 1
+        ecosystem: ecosystem
+        limit: 6
+        truncated: true
+        timestamp: 2000-01-23T04:56:07.000+00:00
+      properties:
+        ecosystem:
+          type: string
+        limit:
+          type: integer
+        next_cursor:
+          description: Passed back as cursor= for the next page; absent once the walk
+            is over.
+          type: string
+        timestamp:
+          format: date-time
+          type: string
+        total_documents:
+          description: records on this page
+          type: integer
+        truncated:
+          description: "True when the page holds fewer records than Limit but more\
+            \ follow: the walk never ends inside a run of records that sort equally."
+          type: boolean
+      required:
+      - ecosystem
+      - limit
+      - timestamp
+      - total_documents
+      x-go-type: packageintel.BrowseMetadata
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    BrowsePageResponse:
+      allOf:
+      - $ref: '#/components/schemas/Envelope'
+      - properties:
+          _meta:
+            $ref: '#/components/schemas/BrowseMeta'
+          data:
+            items:
+              $ref: '#/components/schemas/StoredPackage'
+            type: array
+      description: BrowsePageResponse
+      example:
+        data:
+        - licenses:
+          - licenses
+          - licenses
+          name: name
+          vulnerabilities:
+          - remediation: remediation
+            detection: detection
+            fixed_version: fixed_version
+            arch: arch
+            subscription: subscription
+          - remediation: remediation
+            detection: detection
+            fixed_version: fixed_version
+            arch: arch
+            subscription: subscription
+          purl:
+          - purl
+          - purl
+          _timestamp: 2000-01-23T04:56:07.000+00:00
+          published_date: 2000-01-23T04:56:07.000+00:00
+          version: version
+          artifacts:
+            key: ""
+          cves:
+          - cves
+          - cves
+        - licenses:
+          - licenses
+          - licenses
+          name: name
+          vulnerabilities:
+          - remediation: remediation
+            detection: detection
+            fixed_version: fixed_version
+            arch: arch
+            subscription: subscription
+          - remediation: remediation
+            detection: detection
+            fixed_version: fixed_version
+            arch: arch
+            subscription: subscription
+          purl:
+          - purl
+          - purl
+          _timestamp: 2000-01-23T04:56:07.000+00:00
+          published_date: 2000-01-23T04:56:07.000+00:00
+          version: version
+          artifacts:
+            key: ""
+          cves:
+          - cves
+          - cves
+        _meta:
+          next_cursor: next_cursor
+          total_documents: 1
+          ecosystem: ecosystem
+          limit: 6
+          truncated: true
+          timestamp: 2000-01-23T04:56:07.000+00:00
+        _benchmark: 0.8008281904610115
+    Coverage:
+      description: "_meta.coverage of one purl lookup: the ecosystem id as /ecosystems\
+        \ lists it, the distro release when there is one, and whether the answer was\
+        \ decided in covered data: the ecosystem has data and, for a distro, the release\
+        \ is one GET /ecosystems/{eco} lists in releases[]. An ecosystem the catalog\
+        \ lists without data, or a distro= qualifier naming a release the catalog\
+        \ does not list, answers 200 with covered: false; an ecosystem it doesn't\
+        \ list is a 422."
+      example:
+        ecosystem: ecosystem
+        release: release
+        covered: true
+      properties:
+        covered:
+          type: boolean
+        ecosystem:
+          type: string
+        release:
+          type: string
+      required:
+      - covered
+      - ecosystem
+      x-go-type: packageintel.LookupCoverage
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    DatasetHealth:
+      description: "One dataset's row: planned when nothing produces the dataset yet\
+        \ (listed so the ecosystem is known, not counted), missing when it holds nothing,\
+        \ unknown when it holds data but no publication time (a feed nobody runs looks\
+        \ like this), stale when it was last published more than seven days (StaleAfter)\
+        \ ago, else ok. The values are a closed set within v1: a dataset that is loaded\
+        \ and fresh but cannot answer one of its modes stays ok and names the mode\
+        \ in UnavailableModes instead."
+      enum:
+      - ok
+      - stale
+      - missing
+      - unknown
+      - planned
+      type: string
+      x-enum-varnames:
+      - DATASETHEALTH_OK
+      - DATASETHEALTH_STALE
+      - DATASETHEALTH_MISSING
+      - DATASETHEALTH_UNKNOWN
+      - DATASETHEALTH_PLANNED
+      x-go-type: packageintel.DatasetHealth
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    DatasetStatus:
+      description: One /status row.
+      example:
+        ecosystem: ecosystem
+        unavailable_modes:
+        - unavailable_modes
+        - unavailable_modes
+        backup_published: 2000-01-23T04:56:07.000+00:00
+        last_published: 2000-01-23T04:56:07.000+00:00
+        status: ok
+      properties:
+        backup_published:
+          description: "When the ecosystem's published backup was generated (`generated_at`\
+            \ on `GET /ecosystems/{eco}/backup`), absent when no copy is published.\
+            \ The row's status never speaks for the backup: a counted row whose copy\
+            \ is older than seven days, or missing while the catalog row says `features.browse:\
+            \ true`, is listed in degraded_by with its status untouched, so a row\
+            \ that is ok with no unavailable_modes and listed there is late for its\
+            \ backup."
+          format: date-time
+          type: string
+        ecosystem:
+          type: string
+        last_published:
+          format: date-time
+          type: string
+        status:
+          $ref: '#/components/schemas/DatasetHealth'
+        unavailable_modes:
+          description: "The modes of a loaded dataset that answer 503 although the\
+            \ rest of it answers: `cve` on `files` when the dataset was loaded by\
+            \ a tool that predates the CVE index, so `GET /files?cve=` is a 503 until\
+            \ it is loaded again with the current tool. Absent when every mode answers.\
+            \ A row with any is counted as not ok for the product's word and listed\
+            \ in degraded_by, whatever its own status says."
+          items:
+            type: string
+          type: array
+      required:
+      - ecosystem
+      - status
+      x-go-type: packageintel.DatasetStatus
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    Ecosystem:
+      description: One catalog row.
+      example:
+        entitlements:
+        - entitlements
+        - entitlements
+        package_count: 1
+        entitled: true
+        features:
+          reverse_lookup: true
+          backup: true
+          package_lookup: true
+          browse: true
+        kind: kind
+        id: id
+        last_published: 2000-01-23T04:56:07.000+00:00
+        purl_types:
+        - purl_types
+        - purl_types
+        releases:
+        - distro: distro
+          id: id
+        - distro: distro
+          id: id
+      properties:
+        entitled:
+          type: boolean
+        entitlements:
+          description: "The paid channel ids this ecosystem's remediations can carry\
+            \ in `entitlement`, spelled as `entitlements=` accepts them (`ubuntu-pro:esm-infra`);\
+            \ absent when every fix is in the free archive."
+          items:
+            type: string
+          type: array
+        features:
+          $ref: '#/components/schemas/Features'
+        id:
+          type: string
+        kind:
+          type: string
+        last_published:
+          format: date-time
+          type: string
+        package_count:
+          description: "The documents in the ecosystem's index: package versions for\
+            \ a language, source-package range records for a distro."
+          type: integer
+        purl_types:
+          items:
+            type: string
+          type: array
+        releases:
+          description: "The distro releases the range records cover; never on a language\
+            \ row. Absent on a distro whose repositories are per package format rather\
+            \ than per release (nodesource): the purl type picks the repository, the\
+            \ purl takes no distro= qualifier, and release= names nothing for it."
+          items:
+            $ref: '#/components/schemas/Release'
+          type: array
+      required:
+      - entitled
+      - features
+      - id
+      - kind
+      - purl_types
+      x-go-type: packageintel.Ecosystem
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    EcosystemDetail:
+      description: The distro-specific fields.
+      example:
+        release: release
+        source_package: source_package
+        binary_count: 1
+        package_type: source
+      properties:
+        binary_count:
+          description: How many binaries a source row's package builds; binary=true
+            lists them.
+          type: integer
+        package_type:
+          description: Whether the purl named a source or a binary package.
+          enum:
+          - source
+          - binary
+          type: string
+        release:
+          type: string
+        source_package:
+          type: string
+      required:
+      - package_type
+      - release
+      x-go-type: packageintel.EcosystemDetail
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    EcosystemId:
+      description: |
+        The purl type for language ecosystems and the purl namespace for OS distributions. Input aliases are accepted and canonicalized: `almalinux`→`alma`, `cbl-mariner`→`azure-linux`, `rhel`→`redhat`, `opensuse`→`suse`. The values are the catalog's ids, the ones `GET /ecosystems` lists.
+      enum:
+      - cargo
+      - cocoapods
+      - composer
+      - conan
+      - gem
+      - golang
+      - hackage
+      - hex
+      - maven
+      - npm
+      - nuget
+      - opam
+      - pub
+      - pypi
+      - swift
+      - alma
+      - alpine
+      - amazon
+      - arch
+      - astra
+      - azure-linux
+      - centos
+      - chainguard
+      - debian
+      - fedora
+      - nodesource
+      - openeuler
+      - oracle
+      - redhat
+      - rocky
+      - suse
+      - ubuntu
+      - wolfi
+      type: string
+      x-enum-varnames:
+      - ECOSYSTEMID_CARGO
+      - ECOSYSTEMID_COCOAPODS
+      - ECOSYSTEMID_COMPOSER
+      - ECOSYSTEMID_CONAN
+      - ECOSYSTEMID_GEM
+      - ECOSYSTEMID_GOLANG
+      - ECOSYSTEMID_HACKAGE
+      - ECOSYSTEMID_HEX
+      - ECOSYSTEMID_MAVEN
+      - ECOSYSTEMID_NPM
+      - ECOSYSTEMID_NUGET
+      - ECOSYSTEMID_OPAM
+      - ECOSYSTEMID_PUB
+      - ECOSYSTEMID_PYPI
+      - ECOSYSTEMID_SWIFT
+      - ECOSYSTEMID_ALMA
+      - ECOSYSTEMID_ALPINE
+      - ECOSYSTEMID_AMAZON
+      - ECOSYSTEMID_ARCH
+      - ECOSYSTEMID_ASTRA
+      - ECOSYSTEMID_AZURE_LINUX
+      - ECOSYSTEMID_CENTOS
+      - ECOSYSTEMID_CHAINGUARD
+      - ECOSYSTEMID_DEBIAN
+      - ECOSYSTEMID_FEDORA
+      - ECOSYSTEMID_NODESOURCE
+      - ECOSYSTEMID_OPENEULER
+      - ECOSYSTEMID_ORACLE
+      - ECOSYSTEMID_REDHAT
+      - ECOSYSTEMID_ROCKY
+      - ECOSYSTEMID_SUSE
+      - ECOSYSTEMID_UBUNTU
+      - ECOSYSTEMID_WOLFI
+    EcosystemKind:
+      description: EcosystemKind
+      enum:
+      - language
+      - os
+      type: string
+      x-enum-varnames:
+      - ECOSYSTEMKIND_LANGUAGE
+      - ECOSYSTEMKIND_OS
+    Envelope:
+      description: The response envelope shared with `/v3`.
+      properties:
+        _benchmark:
+          description: Server-side processing time in seconds.
+          type: number
+        _meta:
+          $ref: '#/components/schemas/Meta'
+      required:
+      - _benchmark
+      - _meta
+    ErrorResponse:
+      description: "The `/v3` error body with a machine-readable `code` added: no\
+        \ envelope, `error` always true, `errors[]` the messages for a person, `code`\
+        \ the one value a program branches on, `details` what the code is about when\
+        \ the handler knows it. A `/v3` client's parse of it is unchanged."
+      example:
+        code: purl_invalid
+        details:
+          key: details
+        error: true
+        errors:
+        - errors
+        - errors
+      properties:
+        code:
+          description: "Stable across messages and releases; new values may be added,\
+            \ none renamed within v1. `purl_invalid`, `hash_invalid`: the input does\
+            \ not parse (`details.purl` / `details.hash`). `query_invalid`: a query\
+            \ parameter's value (`details.param`). `request_invalid`: the request's\
+            \ shape, such as both or neither of `purl` and `hash`, or an unreadable\
+            \ body. `batch_too_large`: more inputs than the batch limit, or answers\
+            \ holding more than 150,000 vulnerabilities. `id_invalid`: a vulnerability\
+            \ id that is not a CVE id (422, `details.id`). `ecosystem_not_covered`:\
+            \ a purl type or ecosystem id the catalog does not list (422, `details.purl`\
+            \ or `details.ecosystem`). `not_found`: an ecosystem with no dataset to\
+            \ browse or back up (404, `details.ecosystem`). `unauthorized` (401),\
+            \ `role_required` (402: the Package Intelligence role). `dataset_unavailable`:\
+            \ a dataset is loading or not configured (503). `internal` (5xx)."
+          enum:
+          - purl_invalid
+          - hash_invalid
+          - query_invalid
+          - request_invalid
+          - batch_too_large
+          - id_invalid
+          - ecosystem_not_covered
+          - not_found
+          - unauthorized
+          - role_required
+          - dataset_unavailable
+          - internal
+          type: string
+        details:
+          additionalProperties:
+            type: string
+          description: "What the code is about, when the handler knows it: `purl`,\
+            \ `hash`, `param` (the query parameter), `id` or `ecosystem`. Absent otherwise."
+        error:
+          enum:
+          - true
+          type: boolean
+        errors:
+          items:
+            type: string
+          type: array
+      required:
+      - code
+      - error
+      - errors
+    Evidence:
+      description: "How the file was tied to the vulnerabilities: the row tier (fix-commit,\
+        \ distro-patch, version-diff, whole-release), the fix commit (or, for distro-patch,\
+        \ the patch URL) when known and what kind of file it is. Fix-commit and distro-patch\
+        \ evidence also give the file's path as the commit or patch names it (CommitPath)\
+        \ and how that path was mapped onto the match's Path inside the package (PathMatch)."
+      example:
+        commit_path: commit_path
+        path_match: exact
+        method: fix-commit
+        kind: kind
+        commit: commit
+      properties:
+        commit:
+          description: "The upstream fix commit (fix-commit) or the distribution patch\
+            \ (distro-patch) that touched the file, when known."
+          type: string
+        commit_path:
+          description: The file's path as the commit or patch names it; fix-commit
+            and distro-patch only.
+          type: string
+        kind:
+          description: "What kind of file matched, source or binary."
+          type: string
+        method:
+          description: "The evidence tier, strongest first: fix-commit (the file is\
+            \ one the upstream fix commit touched), distro-patch (as strong, from\
+            \ a public distribution patch), version-diff (the file differs between\
+            \ the affected and the fixed version), whole-release (every file of an\
+            \ affected release)."
+          enum:
+          - fix-commit
+          - distro-patch
+          - version-diff
+          - whole-release
+          type: string
+        path_match:
+          description: "How CommitPath was mapped onto the match's path inside the\
+            \ package: exact (the package's folder in its repository is known), root\
+            \ (the package is assumed to sit at the repository root), suffix (the\
+            \ package path was matched against the end of the commit path)."
+          enum:
+          - exact
+          - root
+          - suffix
+          type: string
+      required:
+      - kind
+      - method
+      x-go-type: filehash.Evidence
+      x-go-type-import:
+        name: filehash
+        path: github.com/vulncheck/api/internal/service/beta/filehash
+    Features:
+      description: "Which of the product's lookups answer for the ecosystem today:\
+        \ a fact about the data, not a roadmap (when an operation ships is x-availability\
+        \ in the OpenAPI document). A lookup that answers for no ecosystem yet is\
+        \ not listed; it is added, additively, when it does."
+      example:
+        reverse_lookup: true
+        backup: true
+        package_lookup: true
+        browse: true
+      properties:
+        backup:
+          description: "GET /ecosystems/{eco}/backup: true only when a published copy\
+            \ of the browse index exists for it to sign, never because browse alone\
+            \ is true."
+          type: boolean
+        browse:
+          description: "GET /ecosystems/{eco}/packages"
+          type: boolean
+        package_lookup:
+          description: GET /packages and POST /packages/batch
+          type: boolean
+        reverse_lookup:
+          description: "GET /vulnerabilities/{id}/packages"
+          type: boolean
+      required:
+      - backup
+      - browse
+      - package_lookup
+      - reverse_lookup
+      x-go-type: packageintel.Features
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    FileBatchMeta:
+      description: "The _meta of POST /package-intel/v1/files/batch. Every submitted\
+        \ hash is accounted for: matched records in data, the rest in Unmatched, so\
+        \ a harness can count unknowns without diffing its input."
+      example:
+        tiers:
+        - fix-commit
+        - fix-commit
+        total_documents: 1
+        total_submitted: 5
+        matched: 6
+        dataset:
+          tiers:
+          - tiers
+          - tiers
+          generated_at: 2000-01-23T04:56:07.000+00:00
+          ecosystems:
+          - ecosystems
+          - ecosystems
+          name: name
+          rows: 6
+        unmatched:
+        - unmatched
+        - unmatched
+        timestamp: 2000-01-23T04:56:07.000+00:00
+      properties:
+        dataset:
+          $ref: '#/components/schemas/FileDataset'
+        matched:
+          description: Matched counts the distinct submitted hashes that matched a
+            record.
+          type: integer
+        tiers:
+          description: "The evidence tiers read: the request's tier, or the default;\
+            \ [\"all\"] when every tier was read."
+          items:
+            enum:
+            - fix-commit
+            - distro-patch
+            - version-diff
+            - whole-release
+            - all
+            type: string
+          type: array
+        timestamp:
+          format: date-time
+          type: string
+        total_documents:
+          description: The file records returned.
+          type: integer
+        total_submitted:
+          description: "TotalSubmitted counts the hashes submitted, duplicates included."
+          type: integer
+        unmatched:
+          description: "The normalised (lower-case, de-duplicated) hashes with no\
+            \ record in the tiers read."
+          items:
+            type: string
+          type: array
+      required:
+      - matched
+      - tiers
+      - timestamp
+      - total_documents
+      - total_submitted
+      - unmatched
+      x-go-type: filehash.BatchMetadata
+      x-go-type-import:
+        name: filehash
+        path: github.com/vulncheck/api/internal/service/beta/filehash
+    FileBatchRequest:
+      description: The body of POST /package-intel/v1/files/batch.
+      example:
+        tier:
+        - fix-commit
+        - fix-commit
+        hashes:
+        - hashes
+        - hashes
+      properties:
+        hashes:
+          items:
+            type: string
+          type: array
+        tier:
+          description: "The tiers to read, as GET's ?tier=: an array of tiers; none\
+            \ reads the default tiers. The older form, one comma-separated string,\
+            \ is accepted for compatibility until v2, which takes the array only."
+          items:
+            $ref: '#/components/schemas/TierFilter'
+          type: array
+      required:
+      - hashes
+      x-go-type: filehash.BatchRequest
+      x-go-type-import:
+        name: filehash
+        path: github.com/vulncheck/api/internal/service/beta/filehash
+    FileBatchResponse:
+      allOf:
+      - $ref: '#/components/schemas/Envelope'
+      - properties:
+          _meta:
+            $ref: '#/components/schemas/FileBatchMeta'
+          data:
+            items:
+              $ref: '#/components/schemas/FileRecord'
+            type: array
+      description: FileBatchResponse
+      example:
+        data:
+        - sha1: sha1
+          sha256: sha256
+          size: 5
+          matched_as: sha1
+          git_blob_sha1: git_blob_sha1
+          matches:
+          - path: path
+            ecosystem: ecosystem
+            evidence:
+              commit_path: commit_path
+              path_match: exact
+              method: fix-commit
+              kind: kind
+              commit: commit
+            vulnerabilities:
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            purl: purl
+          - path: path
+            ecosystem: ecosystem
+            evidence:
+              commit_path: commit_path
+              path_match: exact
+              method: fix-commit
+              kind: kind
+              commit: commit
+            vulnerabilities:
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            purl: purl
+        - sha1: sha1
+          sha256: sha256
+          size: 5
+          matched_as: sha1
+          git_blob_sha1: git_blob_sha1
+          matches:
+          - path: path
+            ecosystem: ecosystem
+            evidence:
+              commit_path: commit_path
+              path_match: exact
+              method: fix-commit
+              kind: kind
+              commit: commit
+            vulnerabilities:
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            purl: purl
+          - path: path
+            ecosystem: ecosystem
+            evidence:
+              commit_path: commit_path
+              path_match: exact
+              method: fix-commit
+              kind: kind
+              commit: commit
+            vulnerabilities:
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            purl: purl
+        _meta:
+          tiers:
+          - fix-commit
+          - fix-commit
+          total_documents: 1
+          total_submitted: 5
+          matched: 6
+          dataset:
+            tiers:
+            - tiers
+            - tiers
+            generated_at: 2000-01-23T04:56:07.000+00:00
+            ecosystems:
+            - ecosystems
+            - ecosystems
+            name: name
+            rows: 6
+          unmatched:
+          - unmatched
+          - unmatched
+          timestamp: 2000-01-23T04:56:07.000+00:00
+        _benchmark: 0.8008281904610115
+    FileDataset:
+      description: "Dataset describes the loaded file, so a response can say what\
+        \ answered."
+      example:
+        tiers:
+        - tiers
+        - tiers
+        generated_at: 2000-01-23T04:56:07.000+00:00
+        ecosystems:
+        - ecosystems
+        - ecosystems
+        name: name
+        rows: 6
+      properties:
+        ecosystems:
+          description: "The purl types the file records span: the registries and upstream\
+            \ projects the build hashed (cargo, gem, generic, golang, npm, pypi today),\
+            \ never an OS ecosystem, since the dataset is built from upstream sources,\
+            \ not distro packages. A purl of any other type answers an empty 200,\
+            \ not a 422; the ecosystem filter accepts exactly these values."
+          items:
+            type: string
+          type: array
+        generated_at:
+          description: "When the whole dataset was built: it is rebuilt whole, so\
+            \ this dates every record."
+          format: date-time
+          type: string
+        name:
+          description: The build the dataset came from.
+          type: string
+        rows:
+          description: How many file rows the dataset holds.
+          type: integer
+        tiers:
+          description: "The evidence tiers the rows carry (see EvidenceTier), strongest\
+            \ first; a withheld reason served only under tier=all follows the usual\
+            \ four."
+          items:
+            type: string
+          type: array
+      required:
+      - ecosystems
+      - generated_at
+      - name
+      - rows
+      - tiers
+      x-go-type: filehash.Dataset
+      x-go-type-import:
+        name: filehash
+        path: github.com/vulncheck/api/internal/service/beta/filehash
+    FileLookupMeta:
+      description: The _meta of GET /package-intel/v1/files.
+      example:
+        next_cursor: next_cursor
+        tiers:
+        - fix-commit
+        - fix-commit
+        total_documents: 5
+        limit: 1
+        dataset:
+          tiers:
+          - tiers
+          - tiers
+          generated_at: 2000-01-23T04:56:07.000+00:00
+          ecosystems:
+          - ecosystems
+          - ecosystems
+          name: name
+          rows: 6
+        timestamp: 2000-01-23T04:56:07.000+00:00
+      properties:
+        dataset:
+          $ref: '#/components/schemas/FileDataset'
+        limit:
+          description: The page size of a cve= browse; absent on a lookup by hash
+            or purl.
+          type: integer
+        next_cursor:
+          description: "Passed back as cursor= for the next page of a cve= browse;\
+            \ absent on a lookup by hash or purl, and once the walk is over. The browse\
+            \ pages whole records, so there is no truncated."
+          type: string
+        tiers:
+          description: "The evidence tiers read, strongest first: the request's tier,\
+            \ or the default; [\"all\"] when every tier was read."
+          items:
+            enum:
+            - fix-commit
+            - distro-patch
+            - version-diff
+            - whole-release
+            - all
+            type: string
+          type: array
+        timestamp:
+          format: date-time
+          type: string
+        total_documents:
+          description: The file records returned.
+          type: integer
+      required:
+      - tiers
+      - timestamp
+      - total_documents
+      x-go-type: filehash.LookupMetadata
+      x-go-type-import:
+        name: filehash
+        path: github.com/vulncheck/api/internal/service/beta/filehash
+    FileLookupResponse:
+      allOf:
+      - $ref: '#/components/schemas/Envelope'
+      - properties:
+          _meta:
+            $ref: '#/components/schemas/FileLookupMeta'
+          data:
+            items:
+              $ref: '#/components/schemas/FileRecord'
+            type: array
+      description: FileLookupResponse
+      example:
+        data:
+        - sha1: sha1
+          sha256: sha256
+          size: 5
+          matched_as: sha1
+          git_blob_sha1: git_blob_sha1
+          matches:
+          - path: path
+            ecosystem: ecosystem
+            evidence:
+              commit_path: commit_path
+              path_match: exact
+              method: fix-commit
+              kind: kind
+              commit: commit
+            vulnerabilities:
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            purl: purl
+          - path: path
+            ecosystem: ecosystem
+            evidence:
+              commit_path: commit_path
+              path_match: exact
+              method: fix-commit
+              kind: kind
+              commit: commit
+            vulnerabilities:
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            purl: purl
+        - sha1: sha1
+          sha256: sha256
+          size: 5
+          matched_as: sha1
+          git_blob_sha1: git_blob_sha1
+          matches:
+          - path: path
+            ecosystem: ecosystem
+            evidence:
+              commit_path: commit_path
+              path_match: exact
+              method: fix-commit
+              kind: kind
+              commit: commit
+            vulnerabilities:
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            purl: purl
+          - path: path
+            ecosystem: ecosystem
+            evidence:
+              commit_path: commit_path
+              path_match: exact
+              method: fix-commit
+              kind: kind
+              commit: commit
+            vulnerabilities:
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            - aliases:
+              - aliases
+              - aliases
+              fixed_version: fixed_version
+              id: id
+              status: status
+            purl: purl
+        _meta:
+          next_cursor: next_cursor
+          tiers:
+          - fix-commit
+          - fix-commit
+          total_documents: 5
+          limit: 1
+          dataset:
+            tiers:
+            - tiers
+            - tiers
+            generated_at: 2000-01-23T04:56:07.000+00:00
+            ecosystems:
+            - ecosystems
+            - ecosystems
+            name: name
+            rows: 6
+          timestamp: 2000-01-23T04:56:07.000+00:00
+        _benchmark: 0.8008281904610115
+    FileMatch:
+      description: One package version that ships the file at one path.
+      example:
+        path: path
+        ecosystem: ecosystem
+        evidence:
+          commit_path: commit_path
+          path_match: exact
+          method: fix-commit
+          kind: kind
+          commit: commit
+        vulnerabilities:
+        - aliases:
+          - aliases
+          - aliases
+          fixed_version: fixed_version
+          id: id
+          status: status
+        - aliases:
+          - aliases
+          - aliases
+          fixed_version: fixed_version
+          id: id
+          status: status
+        purl: purl
+      properties:
+        ecosystem:
+          type: string
+        evidence:
+          $ref: '#/components/schemas/Evidence'
+        path:
+          type: string
+        purl:
+          type: string
+        vulnerabilities:
+          items:
+            $ref: '#/components/schemas/FileVulnerability'
+          type: array
+      required:
+      - ecosystem
+      - evidence
+      - path
+      - purl
+      - vulnerabilities
+      x-go-type: filehash.Match
+      x-go-type-import:
+        name: filehash
+        path: github.com/vulncheck/api/internal/service/beta/filehash
+    FileRecord:
+      description: "The lookup result for one file content: the package versions that\
+        \ ship it, each with the vulnerabilities the file evidences. It is the Package\
+        \ Intelligence `/files` record."
+      example:
+        sha1: sha1
+        sha256: sha256
+        size: 5
+        matched_as: sha1
+        git_blob_sha1: git_blob_sha1
+        matches:
+        - path: path
+          ecosystem: ecosystem
+          evidence:
+            commit_path: commit_path
+            path_match: exact
+            method: fix-commit
+            kind: kind
+            commit: commit
+          vulnerabilities:
+          - aliases:
+            - aliases
+            - aliases
+            fixed_version: fixed_version
+            id: id
+            status: status
+          - aliases:
+            - aliases
+            - aliases
+            fixed_version: fixed_version
+            id: id
+            status: status
+          purl: purl
+        - path: path
+          ecosystem: ecosystem
+          evidence:
+            commit_path: commit_path
+            path_match: exact
+            method: fix-commit
+            kind: kind
+            commit: commit
+          vulnerabilities:
+          - aliases:
+            - aliases
+            - aliases
+            fixed_version: fixed_version
+            id: id
+            status: status
+          - aliases:
+            - aliases
+            - aliases
+            fixed_version: fixed_version
+            id: id
+            status: status
+          purl: purl
+      properties:
+        git_blob_sha1:
+          type: string
+        matched_as:
+          description: "The stored hash the query matched; absent on a lookup by purl.\
+            \ Plain SHA-1 and Git blob SHA-1 cannot be told apart from the digest\
+            \ alone, so this says which it was."
+          enum:
+          - sha1
+          - git_blob_sha1
+          - sha256
+          type: string
+        matches:
+          items:
+            $ref: '#/components/schemas/FileMatch'
+          type: array
+        sha1:
+          type: string
+        sha256:
+          type: string
+        size:
+          type: integer
+      required:
+      - git_blob_sha1
+      - matches
+      - sha1
+      - sha256
+      - size
+      x-go-type: filehash.FileRecord
+      x-go-type-import:
+        name: filehash
+        path: github.com/vulncheck/api/internal/service/beta/filehash
+    FileVulnerability:
+      description: "CVE-led: the source advisory (GHSA-, GO-, RUSTSEC-) is an alias.\
+        \ An advisory with no CVE uses its own id."
+      example:
+        aliases:
+        - aliases
+        - aliases
+        fixed_version: fixed_version
+        id: id
+        status: status
+      properties:
+        aliases:
+          items:
+            type: string
+          type: array
+        fixed_version:
+          type: string
+        id:
+          type: string
+        status:
+          type: string
+      required:
+      - aliases
+      - id
+      - status
+      x-go-type: filehash.Vulnerability
+      x-go-type-import:
+        name: filehash
+        path: github.com/vulncheck/api/internal/service/beta/filehash
+    HashAlgorithm:
+      description: As the registries name them.
+      enum:
+      - md5
+      - sha1
+      - sha256
+      - sha512
+      - blake2b-256
+      type: string
+      x-enum-varnames:
+      - HASHALGORITHM_MD5
+      - HASHALGORITHM_SHA1
+      - HASHALGORITHM_SHA256
+      - HASHALGORITHM_SHA512
+      - HASHALGORITHM_BLAKE2B_256
+    LookupMeta:
+      description: The response's _meta.
+      example:
+        coverage:
+          ecosystem: ecosystem
+          release: release
+          covered: true
+        decided: true
+        total_documents: 6
+        undetermined:
+        - undetermined
+        - undetermined
+        query:
+          ignored_qualifiers:
+          - ignored_qualifiers
+          - ignored_qualifiers
+          stripped_subpath: stripped_subpath
+          purl_canonical: purl_canonical
+          purl_input: purl_input
+          hash: hash
+          algorithm: md5
+        match: exact
+        timestamp: 2000-01-23T04:56:07.000+00:00
+      properties:
+        coverage:
+          $ref: '#/components/schemas/Coverage'
+        decided:
+          description: "True when data holds the answer for this version: an exact\
+            \ match, or a distro's package match, where the release's range statements\
+            \ decide any version. False when nothing answered for the version: a language\
+            \ package match (other versions are known, this one is not) or none. A\
+            \ client branches on this, not on match and the ecosystem's kind."
+          type: boolean
+        match:
+          description: "How much was known (the layout's levels): exact, this version\
+            \ has a stored document; package, the package is known but not this version\
+            \ as a document (a distro answer decided from its release's range statements,\
+            \ with a record in data; a language miss, with none); none, nothing in\
+            \ a covered ecosystem answered. Decided says which of the two a package\
+            \ match is."
+          enum:
+          - exact
+          - package
+          - none
+          type: string
+        query:
+          $ref: '#/components/schemas/Query'
+        timestamp:
+          description: time of the transaction
+          format: date-time
+          type: string
+        total_documents:
+          description: package records in data
+          type: integer
+        undetermined:
+          description: CVEs with a statement whose bounds could not be compared with
+            this version. They are never reported as clean.
+          items:
+            type: string
+          type: array
+      required:
+      - decided
+      - match
+      - query
+      - timestamp
+      - total_documents
+      - undetermined
+      x-go-type: packageintel.Metadata
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    Meta:
+      description: Meta
+      example:
+        total_documents: 6
+        timestamp: 2000-01-23T04:56:07.000+00:00
+      properties:
+        timestamp:
+          format: date-time
+          type: string
+        total_documents:
+          description: The records in `data`.
+          type: integer
+      required:
+      - timestamp
+    PackageBatchRequest:
+      description: "The body of POST /package-intel/v1/packages/batch: at least one\
+        \ of purls or hashes."
+      example:
+        entitlements:
+        - entitlements
+        - entitlements
+        purls:
+        - purls
+        - purls
+        hashes:
+        - hashes
+        - hashes
+        algorithm: algorithm
+        status:
+        - affected
+        - affected
+      properties:
+        algorithm:
+          description: "Algorithm applies to every hash (md5, sha1, sha256, sha512\
+            \ or blake2b-256, as GET /packages' algorithm), else each is inferred\
+            \ from its length."
+          type: string
+        entitlements:
+          description: "GET /packages' entitlements parameter, applied to every purl\
+            \ and hash: an array of channels. The older form, one comma-separated\
+            \ string, is accepted for compatibility until v2, which takes the array\
+            \ only."
+          items:
+            type: string
+          type: array
+        hashes:
+          description: "Artifact checksums, looked up as GET /packages?hash= does,\
+            \ up to MaxBatchHashes."
+          items:
+            type: string
+          type: array
+        purls:
+          description: "Looked up as GET /packages?purl= does, up to MaxBatchPurls."
+          items:
+            type: string
+          type: array
+        status:
+          description: "GET /packages' status parameter, applied to every purl and\
+            \ hash: an array of statuses. The older form, one comma-separated string,\
+            \ is accepted for compatibility until v2, which takes the array only."
+          items:
+            $ref: '#/components/schemas/StatusFilter'
+          type: array
+      x-go-type: packageintel.BatchRequest
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    PackageBatchResponse:
+      allOf:
+      - $ref: '#/components/schemas/Envelope'
+      - properties:
+          _meta:
+            $ref: '#/components/schemas/BatchMeta'
+          data:
+            items:
+              $ref: '#/components/schemas/PackageVersion'
+            type: array
+      description: PackageBatchResponse
+      example:
+        data:
+        - ecosystem: ecosystem
+          upgrade:
+          - resolves: 5
+            entitlement: entitlement
+            version: version
+            remaining: 5
+          - resolves: 5
+            entitlement: entitlement
+            version: version
+            remaining: 5
+          kind: language
+          reputation:
+            malicious:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            eol:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            typosquat:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            hijackable:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            abandoned:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+          purl: purl
+          version: version
+          ecosystem_detail:
+            release: release
+            source_package: source_package
+            binary_count: 1
+            package_type: source
+          licenses:
+          - licenses
+          - licenses
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          name: name
+          namespace: namespace
+          vulnerabilities:
+          - inherited_from: inherited_from
+            aliases:
+            - aliases
+            - aliases
+            fixed_version: fixed_version
+            remediations:
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            id: id
+            source: source
+            affected_range:
+              introduced: introduced
+              last_affected: last_affected
+              fixed: fixed
+            status: affected
+          - inherited_from: inherited_from
+            aliases:
+            - aliases
+            - aliases
+            fixed_version: fixed_version
+            remediations:
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            id: id
+            source: source
+            affected_range:
+              introduced: introduced
+              last_affected: last_affected
+              fixed: fixed
+            status: affected
+          published_at: 2000-01-23T04:56:07.000+00:00
+          artifacts:
+          - reference: reference
+            filename: filename
+            kind: binary
+            hashes:
+              key: hashes
+            matched: true
+            url: url
+          - reference: reference
+            filename: filename
+            kind: binary
+            hashes:
+              key: hashes
+            matched: true
+            url: url
+        - ecosystem: ecosystem
+          upgrade:
+          - resolves: 5
+            entitlement: entitlement
+            version: version
+            remaining: 5
+          - resolves: 5
+            entitlement: entitlement
+            version: version
+            remaining: 5
+          kind: language
+          reputation:
+            malicious:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            eol:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            typosquat:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            hijackable:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            abandoned:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+          purl: purl
+          version: version
+          ecosystem_detail:
+            release: release
+            source_package: source_package
+            binary_count: 1
+            package_type: source
+          licenses:
+          - licenses
+          - licenses
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          name: name
+          namespace: namespace
+          vulnerabilities:
+          - inherited_from: inherited_from
+            aliases:
+            - aliases
+            - aliases
+            fixed_version: fixed_version
+            remediations:
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            id: id
+            source: source
+            affected_range:
+              introduced: introduced
+              last_affected: last_affected
+              fixed: fixed
+            status: affected
+          - inherited_from: inherited_from
+            aliases:
+            - aliases
+            - aliases
+            fixed_version: fixed_version
+            remediations:
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            id: id
+            source: source
+            affected_range:
+              introduced: introduced
+              last_affected: last_affected
+              fixed: fixed
+            status: affected
+          published_at: 2000-01-23T04:56:07.000+00:00
+          artifacts:
+          - reference: reference
+            filename: filename
+            kind: binary
+            hashes:
+              key: hashes
+            matched: true
+            url: url
+          - reference: reference
+            filename: filename
+            kind: binary
+            hashes:
+              key: hashes
+            matched: true
+            url: url
+        _meta:
+          total_documents: 1
+          undetermined:
+            key:
+            - undetermined
+            - undetermined
+          total_submitted: 5
+          matched: 6
+          unmatched:
+          - unmatched
+          - unmatched
+          timestamp: 2000-01-23T04:56:07.000+00:00
+        _benchmark: 0.8008281904610115
+    PackageLookupResponse:
+      allOf:
+      - $ref: '#/components/schemas/Envelope'
+      - properties:
+          _meta:
+            $ref: '#/components/schemas/LookupMeta'
+          data:
+            items:
+              $ref: '#/components/schemas/PackageVersion'
+            type: array
+      description: PackageLookupResponse
+      example:
+        data:
+        - ecosystem: ecosystem
+          upgrade:
+          - resolves: 5
+            entitlement: entitlement
+            version: version
+            remaining: 5
+          - resolves: 5
+            entitlement: entitlement
+            version: version
+            remaining: 5
+          kind: language
+          reputation:
+            malicious:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            eol:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            typosquat:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            hijackable:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            abandoned:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+          purl: purl
+          version: version
+          ecosystem_detail:
+            release: release
+            source_package: source_package
+            binary_count: 1
+            package_type: source
+          licenses:
+          - licenses
+          - licenses
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          name: name
+          namespace: namespace
+          vulnerabilities:
+          - inherited_from: inherited_from
+            aliases:
+            - aliases
+            - aliases
+            fixed_version: fixed_version
+            remediations:
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            id: id
+            source: source
+            affected_range:
+              introduced: introduced
+              last_affected: last_affected
+              fixed: fixed
+            status: affected
+          - inherited_from: inherited_from
+            aliases:
+            - aliases
+            - aliases
+            fixed_version: fixed_version
+            remediations:
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            id: id
+            source: source
+            affected_range:
+              introduced: introduced
+              last_affected: last_affected
+              fixed: fixed
+            status: affected
+          published_at: 2000-01-23T04:56:07.000+00:00
+          artifacts:
+          - reference: reference
+            filename: filename
+            kind: binary
+            hashes:
+              key: hashes
+            matched: true
+            url: url
+          - reference: reference
+            filename: filename
+            kind: binary
+            hashes:
+              key: hashes
+            matched: true
+            url: url
+        - ecosystem: ecosystem
+          upgrade:
+          - resolves: 5
+            entitlement: entitlement
+            version: version
+            remaining: 5
+          - resolves: 5
+            entitlement: entitlement
+            version: version
+            remaining: 5
+          kind: language
+          reputation:
+            malicious:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            eol:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            typosquat:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            hijackable:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+            abandoned:
+              ids:
+              - ids
+              - ids
+              source: source
+              target: target
+          purl: purl
+          version: version
+          ecosystem_detail:
+            release: release
+            source_package: source_package
+            binary_count: 1
+            package_type: source
+          licenses:
+          - licenses
+          - licenses
+          updated_at: 2000-01-23T04:56:07.000+00:00
+          name: name
+          namespace: namespace
+          vulnerabilities:
+          - inherited_from: inherited_from
+            aliases:
+            - aliases
+            - aliases
+            fixed_version: fixed_version
+            remediations:
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            id: id
+            source: source
+            affected_range:
+              introduced: introduced
+              last_affected: last_affected
+              fixed: fixed
+            status: affected
+          - inherited_from: inherited_from
+            aliases:
+            - aliases
+            - aliases
+            fixed_version: fixed_version
+            remediations:
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            - reason: deferred
+              advisory: advisory
+              entitlement: entitlement
+              category: vendor_fix
+              published_at: 2000-01-23
+              version: version
+              parent_fix:
+                distro: distro
+                advisory: advisory
+                version: version
+            id: id
+            source: source
+            affected_range:
+              introduced: introduced
+              last_affected: last_affected
+              fixed: fixed
+            status: affected
+          published_at: 2000-01-23T04:56:07.000+00:00
+          artifacts:
+          - reference: reference
+            filename: filename
+            kind: binary
+            hashes:
+              key: hashes
+            matched: true
+            url: url
+          - reference: reference
+            filename: filename
+            kind: binary
+            hashes:
+              key: hashes
+            matched: true
+            url: url
+        _meta:
+          coverage:
+            ecosystem: ecosystem
+            release: release
+            covered: true
+          decided: true
+          total_documents: 6
+          undetermined:
+          - undetermined
+          - undetermined
+          query:
+            ignored_qualifiers:
+            - ignored_qualifiers
+            - ignored_qualifiers
+            stripped_subpath: stripped_subpath
+            purl_canonical: purl_canonical
+            purl_input: purl_input
+            hash: hash
+            algorithm: md5
+          match: exact
+          timestamp: 2000-01-23T04:56:07.000+00:00
+        _benchmark: 0.8008281904610115
+    PackageVersion:
+      description: "One package version and what affects it: one shape for every ecosystem,\
+        \ with the distro-specific fields under ecosystem_detail so the top level\
+        \ never drifts."
+      example:
+        ecosystem: ecosystem
+        upgrade:
+        - resolves: 5
+          entitlement: entitlement
+          version: version
+          remaining: 5
+        - resolves: 5
+          entitlement: entitlement
+          version: version
+          remaining: 5
+        kind: language
+        reputation:
+          malicious:
+            ids:
+            - ids
+            - ids
+            source: source
+            target: target
+          eol:
+            ids:
+            - ids
+            - ids
+            source: source
+            target: target
+          typosquat:
+            ids:
+            - ids
+            - ids
+            source: source
+            target: target
+          hijackable:
+            ids:
+            - ids
+            - ids
+            source: source
+            target: target
+          abandoned:
+            ids:
+            - ids
+            - ids
+            source: source
+            target: target
+        purl: purl
+        version: version
+        ecosystem_detail:
+          release: release
+          source_package: source_package
+          binary_count: 1
+          package_type: source
+        licenses:
+        - licenses
+        - licenses
+        updated_at: 2000-01-23T04:56:07.000+00:00
+        name: name
+        namespace: namespace
+        vulnerabilities:
+        - inherited_from: inherited_from
+          aliases:
+          - aliases
+          - aliases
+          fixed_version: fixed_version
+          remediations:
+          - reason: deferred
+            advisory: advisory
+            entitlement: entitlement
+            category: vendor_fix
+            published_at: 2000-01-23
+            version: version
+            parent_fix:
+              distro: distro
+              advisory: advisory
+              version: version
+          - reason: deferred
+            advisory: advisory
+            entitlement: entitlement
+            category: vendor_fix
+            published_at: 2000-01-23
+            version: version
+            parent_fix:
+              distro: distro
+              advisory: advisory
+              version: version
+          id: id
+          source: source
+          affected_range:
+            introduced: introduced
+            last_affected: last_affected
+            fixed: fixed
+          status: affected
+        - inherited_from: inherited_from
+          aliases:
+          - aliases
+          - aliases
+          fixed_version: fixed_version
+          remediations:
+          - reason: deferred
+            advisory: advisory
+            entitlement: entitlement
+            category: vendor_fix
+            published_at: 2000-01-23
+            version: version
+            parent_fix:
+              distro: distro
+              advisory: advisory
+              version: version
+          - reason: deferred
+            advisory: advisory
+            entitlement: entitlement
+            category: vendor_fix
+            published_at: 2000-01-23
+            version: version
+            parent_fix:
+              distro: distro
+              advisory: advisory
+              version: version
+          id: id
+          source: source
+          affected_range:
+            introduced: introduced
+            last_affected: last_affected
+            fixed: fixed
+          status: affected
+        published_at: 2000-01-23T04:56:07.000+00:00
+        artifacts:
+        - reference: reference
+          filename: filename
+          kind: binary
+          hashes:
+            key: hashes
+          matched: true
+          url: url
+        - reference: reference
+          filename: filename
+          kind: binary
+          hashes:
+            key: hashes
+          matched: true
+          url: url
+      properties:
+        artifacts:
+          description: "The files the version ships, with their checksums. Empty for\
+            \ a distro row and for a registry that publishes none, never null."
+          items:
+            $ref: '#/components/schemas/Artifact'
+          type: array
+        ecosystem:
+          description: "The catalog id, as /ecosystems lists it."
+          type: string
+        ecosystem_detail:
+          $ref: '#/components/schemas/EcosystemDetail'
+        kind:
+          enum:
+          - language
+          - os
+          type: string
+        licenses:
+          description: "The SPDX identifiers, as the registry lists them. Empty for\
+            \ a distro row, never null."
+          items:
+            type: string
+          type: array
+        name:
+          type: string
+        namespace:
+          type: string
+        published_at:
+          description: "When the registry published the version. Null for a distro\
+            \ row, whose record is decided from range statements rather than read\
+            \ from a document."
+          format: date-time
+          nullable: true
+          type: string
+        purl:
+          description: "Canonical: exactly what /packages?purl= accepts."
+          type: string
+        reputation:
+          $ref: '#/components/schemas/Reputation'
+        updated_at:
+          description: When the dataset last wrote the record. Null for a distro row.
+          format: date-time
+          nullable: true
+          type: string
+        upgrade:
+          description: "Candidate versions to move to, best first."
+          items:
+            $ref: '#/components/schemas/Upgrade'
+          type: array
+        version:
+          type: string
+        vulnerabilities:
+          description: "The CVEs stated for the version, filtered by the status parameter."
+          items:
+            $ref: '#/components/schemas/Vulnerability'
+          type: array
+      required:
+      - artifacts
+      - ecosystem
+      - kind
+      - licenses
+      - name
+      - namespace
+      - published_at
+      - purl
+      - reputation
+      - updated_at
+      - upgrade
+      - version
+      - vulnerabilities
+      x-go-type: packageintel.Package
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    PageMeta:
+      allOf:
+      - $ref: '#/components/schemas/Meta'
+      - properties:
+          limit:
+            type: integer
+          next_cursor:
+            description: "Absent once the walk is over. Follow it while it is present,\
+              \ whatever the page's size."
+            type: string
+          truncated:
+            description: "True when the page holds fewer records than `limit` but\
+              \ more follow: it stopped before a run of records that sort equally\
+              \ rather than inside it."
+            type: boolean
+      description: PageMeta
+    ParentFix:
+      description: A rebuild parent's fix the distro has not shipped yet.
+      example:
+        distro: distro
+        advisory: advisory
+        version: version
+      properties:
+        advisory:
+          type: string
+        distro:
+          type: string
+        version:
+          type: string
+      required:
+      - distro
+      - version
+      x-go-type: packageintel.ParentFix
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    ProductHealth:
+      description: "The product's one word: down when the catalog cannot be read or\
+        \ no dataset is ok (a 503), degraded when a dataset that is counted is not\
+        \ ok (still a 200, so a probe does not flap on one ecosystem), else ok. A\
+        \ planned row is listed, not counted."
+      enum:
+      - ok
+      - degraded
+      - down
+      type: string
+      x-enum-varnames:
+      - PRODUCTHEALTH_OK
+      - PRODUCTHEALTH_DEGRADED
+      - PRODUCTHEALTH_DOWN
+      x-go-type: packageintel.HealthStatus
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    Query:
+      description: What was actually searched. Makes normalization visible instead
+        of silent.
+      example:
+        ignored_qualifiers:
+        - ignored_qualifiers
+        - ignored_qualifiers
+        stripped_subpath: stripped_subpath
+        purl_canonical: purl_canonical
+        purl_input: purl_input
+        hash: hash
+        algorithm: md5
+      properties:
+        algorithm:
+          description: The algorithm given or inferred from the digest's length.
+          enum:
+          - md5
+          - sha1
+          - sha256
+          - sha512
+          - blake2b-256
+          type: string
+        hash:
+          description: "A hash lookup's digest, lowercased. A purl lookup has the\
+            \ purl keys, a hash lookup these two; never both."
+          type: string
+        ignored_qualifiers:
+          description: "The input's qualifiers that played no part, sorted, so an\
+            \ `arch=` that did nothing is visible."
+          items:
+            type: string
+          type: array
+        purl_canonical:
+          description: "The spelling the lookup ran, with the resolved release for\
+            \ a distro."
+          type: string
+        purl_input:
+          description: The purl as sent.
+          type: string
+        stripped_subpath:
+          description: The `#subpath` removed before matching.
+          type: string
+      x-go-type: packageintel.LookupQuery
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    Release:
+      description: "One distro release the range records cover, spelled as the records\
+        \ stream it: the number (12, 9, 22.04, 3.20), leap-15.6 for openSUSE Leap,\
+        \ rolling for a rolling distro; never a codename or a dist tag. The release=\
+        \ filter on /packages, /ecosystems/{eco}/packages and /vulnerabilities/{id}/packages\
+        \ accepts exactly these ids. Listed means covered; an object rather than a\
+        \ string so an end-of-life date can be added when a source for one exists."
+      example:
+        distro: distro
+        id: id
+      properties:
+        distro:
+          description: "The value the purl's distro= qualifier takes to place a package\
+            \ in this release, as _meta.query.purl_canonical echoes it (redhat-8,\
+            \ ubuntu-22.04, sles-15.6, opensuse-leap-15.6, opensuse-tumbleweed). It\
+            \ is the canonical spelling, not the only one: the lookup reads the release\
+            \ from the first number in any distro= value (rhel-8, el8 and redhat-enterprise-linux-8.0\
+            \ all resolve to 8), so what matters is the number. Absent on a rolling\
+            \ release, whose purls carry no distro= qualifier."
+          type: string
+        id:
+          type: string
+      required:
+      - id
+      x-go-type: packageintel.Release
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    Remediation:
+      description: "One fix channel, or why there is none. A `vendor_fix` carries\
+        \ `version`, `entitlement`, `advisory` and `published_at` (null when unknown);\
+        \ any other category carries `reason` and, for `awaiting_rebuild`, `parent_fix`."
+      example:
+        reason: deferred
+        advisory: advisory
+        entitlement: entitlement
+        category: vendor_fix
+        published_at: 2000-01-23
+        version: version
+        parent_fix:
+          distro: distro
+          advisory: advisory
+          version: version
+      properties:
+        advisory:
+          nullable: true
+          type: string
+        category:
+          description: "`vendor_fix`: a fixed version ships in the channel `entitlement`\
+            \ names. `none_available`: no fix yet, `reason` says why. `no_fix_planned`:\
+            \ the distro has decided not to fix it, `reason` says why."
+          enum:
+          - vendor_fix
+          - none_available
+          - no_fix_planned
+          type: string
+        entitlement:
+          nullable: true
+          type: string
+        parent_fix:
+          $ref: '#/components/schemas/ParentFix'
+        published_at:
+          format: date
+          nullable: true
+          type: string
+        reason:
+          description: "Why there is no fix, as the distro states it; omitted when\
+            \ it gives none. Under `none_available`: `deferred`, `minor_issue`, `investigating`,\
+            \ `awaiting_rebuild` (a rebuild distro waiting on its parent's fix, see\
+            \ `parent_fix`). Under `no_fix_planned`: `wont_fix`, `end_of_life`, `negligible`."
+          enum:
+          - deferred
+          - minor_issue
+          - investigating
+          - awaiting_rebuild
+          - wont_fix
+          - end_of_life
+          - negligible
+          type: string
+        version:
+          description: "The fixed version, on a `vendor_fix` only."
+          type: string
+      required:
+      - category
+      x-go-type: packageintel.Remediation
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    Reputation:
+      description: "What research flagged about the package. Every flag the stored\
+        \ research_attributes can carry is here, so nothing /v3/purl reports is missing\
+        \ on v1."
+      example:
+        malicious:
+          ids:
+          - ids
+          - ids
+          source: source
+          target: target
+        eol:
+          ids:
+          - ids
+          - ids
+          source: source
+          target: target
+        typosquat:
+          ids:
+          - ids
+          - ids
+          source: source
+          target: target
+        hijackable:
+          ids:
+          - ids
+          - ids
+          source: source
+          target: target
+        abandoned:
+          ids:
+          - ids
+          - ids
+          source: source
+          target: target
+      properties:
+        abandoned:
+          $ref: '#/components/schemas/ReputationFlag'
+        eol:
+          $ref: '#/components/schemas/ReputationFlag'
+        hijackable:
+          $ref: '#/components/schemas/ReputationFlag'
+        malicious:
+          $ref: '#/components/schemas/ReputationFlag'
+        typosquat:
+          $ref: '#/components/schemas/ReputationFlag'
+      x-go-type: packageintel.Reputation
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    ReputationFlag:
+      description: "One flag: the advisories behind it, where it came from, and for\
+        \ a typosquat the package it squats."
+      example:
+        ids:
+        - ids
+        - ids
+        source: source
+        target: target
+      properties:
+        ids:
+          items:
+            type: string
+          type: array
+        source:
+          type: string
+        target:
+          type: string
+      required:
+      - ids
+      - source
+      x-go-type: packageintel.ReputationFlag
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    ReverseCoverage:
+      description: "Whether one ecosystem was searched and, when it was, how many\
+        \ of its source packages state a range for the CVE, as of the walk's first\
+        \ page: later pages carry that count forward."
+      example:
+        ecosystem: ecosystem
+        covered: true
+        source_packages: 6
+      properties:
+        covered:
+          type: boolean
+        ecosystem:
+          type: string
+        source_packages:
+          nullable: true
+          type: integer
+      required:
+      - covered
+      - ecosystem
+      - source_packages
+      x-go-type: packageintel.Coverage
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    ReverseEntry:
+      description: "One reverse-lookup record: what a distro states for the CVE about\
+        \ one package in one release, the source package unless binary=true was asked.\
+        \ It names no version: affected_range says which versions are affected, and\
+        \ the forward lookup decides one. A CVE fixed on several maintenance branches\
+        \ gives one record per branch."
+      example:
+        ecosystem: ecosystem
+        kind: kind
+        purl: purl
+        source: source
+        affected_range:
+          introduced: introduced
+          last_affected: last_affected
+          fixed: fixed
+        ecosystem_detail:
+          release: release
+          source_package: source_package
+          binary_count: 1
+          package_type: source
+        inherited_from: inherited_from
+        fixed_version: fixed_version
+        remediations:
+        - reason: deferred
+          advisory: advisory
+          entitlement: entitlement
+          category: vendor_fix
+          published_at: 2000-01-23
+          version: version
+          parent_fix:
+            distro: distro
+            advisory: advisory
+            version: version
+        - reason: deferred
+          advisory: advisory
+          entitlement: entitlement
+          category: vendor_fix
+          published_at: 2000-01-23
+          version: version
+          parent_fix:
+            distro: distro
+            advisory: advisory
+            version: version
+        name: name
+        namespace: namespace
+        binaries:
+        - binaries
+        - binaries
+        status: affected
+      properties:
+        affected_range:
+          $ref: '#/components/schemas/AffectedRange'
+        binaries:
+          description: "The binaries a source package's range is limited to; absent\
+            \ when it states the range for all of them, and on a binary row."
+          items:
+            type: string
+          type: array
+        ecosystem:
+          type: string
+        ecosystem_detail:
+          $ref: '#/components/schemas/EcosystemDetail'
+        fixed_version:
+          nullable: true
+          type: string
+        inherited_from:
+          nullable: true
+          type: string
+        kind:
+          type: string
+        name:
+          type: string
+        namespace:
+          type: string
+        purl:
+          type: string
+        remediations:
+          items:
+            $ref: '#/components/schemas/Remediation'
+          type: array
+        source:
+          type: string
+        status:
+          $ref: '#/components/schemas/VulnerabilityStatus'
+      required:
+      - affected_range
+      - ecosystem
+      - fixed_version
+      - inherited_from
+      - kind
+      - name
+      - namespace
+      - purl
+      - remediations
+      - source
+      - status
+      x-go-type: packageintel.AffectedPackage
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    ReverseLookupResponse:
+      allOf:
+      - $ref: '#/components/schemas/Envelope'
+      - properties:
+          _meta:
+            $ref: '#/components/schemas/ReverseMeta'
+          data:
+            items:
+              $ref: '#/components/schemas/ReverseEntry'
+            type: array
+      description: ReverseLookupResponse
+      example:
+        data:
+        - ecosystem: ecosystem
+          kind: kind
+          purl: purl
+          source: source
+          affected_range:
+            introduced: introduced
+            last_affected: last_affected
+            fixed: fixed
+          ecosystem_detail:
+            release: release
+            source_package: source_package
+            binary_count: 1
+            package_type: source
+          inherited_from: inherited_from
+          fixed_version: fixed_version
+          remediations:
+          - reason: deferred
+            advisory: advisory
+            entitlement: entitlement
+            category: vendor_fix
+            published_at: 2000-01-23
+            version: version
+            parent_fix:
+              distro: distro
+              advisory: advisory
+              version: version
+          - reason: deferred
+            advisory: advisory
+            entitlement: entitlement
+            category: vendor_fix
+            published_at: 2000-01-23
+            version: version
+            parent_fix:
+              distro: distro
+              advisory: advisory
+              version: version
+          name: name
+          namespace: namespace
+          binaries:
+          - binaries
+          - binaries
+          status: affected
+        - ecosystem: ecosystem
+          kind: kind
+          purl: purl
+          source: source
+          affected_range:
+            introduced: introduced
+            last_affected: last_affected
+            fixed: fixed
+          ecosystem_detail:
+            release: release
+            source_package: source_package
+            binary_count: 1
+            package_type: source
+          inherited_from: inherited_from
+          fixed_version: fixed_version
+          remediations:
+          - reason: deferred
+            advisory: advisory
+            entitlement: entitlement
+            category: vendor_fix
+            published_at: 2000-01-23
+            version: version
+            parent_fix:
+              distro: distro
+              advisory: advisory
+              version: version
+          - reason: deferred
+            advisory: advisory
+            entitlement: entitlement
+            category: vendor_fix
+            published_at: 2000-01-23
+            version: version
+            parent_fix:
+              distro: distro
+              advisory: advisory
+              version: version
+          name: name
+          namespace: namespace
+          binaries:
+          - binaries
+          - binaries
+          status: affected
+        _meta:
+          coverage:
+          - ecosystem: ecosystem
+            covered: true
+            source_packages: 6
+          - ecosystem: ecosystem
+            covered: true
+            source_packages: 6
+          next_cursor: next_cursor
+          total_documents: 1
+          query:
+            binary: true
+            id: id
+          timestamp: 2000-01-23T04:56:07.000+00:00
+        _benchmark: 0.8008281904610115
+    ReverseMeta:
+      description: The reverse lookup's _meta.
+      example:
+        coverage:
+        - ecosystem: ecosystem
+          covered: true
+          source_packages: 6
+        - ecosystem: ecosystem
+          covered: true
+          source_packages: 6
+        next_cursor: next_cursor
+        total_documents: 1
+        query:
+          binary: true
+          id: id
+        timestamp: 2000-01-23T04:56:07.000+00:00
+      properties:
+        coverage:
+          items:
+            $ref: '#/components/schemas/ReverseCoverage'
+          type: array
+        next_cursor:
+          description: Passed back as cursor= for the next page; null on the last.
+          nullable: true
+          type: string
+        query:
+          $ref: '#/components/schemas/ReverseQuery'
+        timestamp:
+          format: date-time
+          type: string
+        total_documents:
+          description: records on this page
+          type: integer
+      required:
+      - coverage
+      - next_cursor
+      - query
+      - timestamp
+      - total_documents
+      x-go-type: packageintel.ReverseMetadata
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    ReverseQuery:
+      description: The canonical form of what was asked.
+      example:
+        binary: true
+        id: id
+      properties:
+        binary:
+          type: boolean
+        id:
+          type: string
+      required:
+      - binary
+      - id
+      x-go-type: packageintel.ReverseInput
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    Status:
+      description: "The body of GET /package-intel/v1/status: the product's one word\
+        \ and one row per dataset."
+      example:
+        degraded_by:
+        - degraded_by
+        - degraded_by
+        datasets:
+        - ecosystem: ecosystem
+          unavailable_modes:
+          - unavailable_modes
+          - unavailable_modes
+          backup_published: 2000-01-23T04:56:07.000+00:00
+          last_published: 2000-01-23T04:56:07.000+00:00
+          status: ok
+        - ecosystem: ecosystem
+          unavailable_modes:
+          - unavailable_modes
+          - unavailable_modes
+          backup_published: 2000-01-23T04:56:07.000+00:00
+          last_published: 2000-01-23T04:56:07.000+00:00
+          status: ok
+        status: ok
+      properties:
+        datasets:
+          items:
+            $ref: '#/components/schemas/DatasetStatus'
+          type: array
+        degraded_by:
+          description: "Why the status is what it is: the ecosystems whose row is\
+            \ counted and not ok, has a mode that does not answer, or whose backup\
+            \ is late (see `backup_published`), or `catalog` when the catalog could\
+            \ not be read. Empty when the product is ok."
+          items:
+            type: string
+          type: array
+        status:
+          $ref: '#/components/schemas/ProductHealth'
+      required:
+      - datasets
+      - degraded_by
+      - status
+      x-go-type: packageintel.ProductStatus
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    StatusFilter:
+      description: "A status to list (see `VulnerabilityStatus`), or `all` for every\
+        \ status."
+      enum:
+      - affected
+      - fixed
+      - not_affected
+      - under_investigation
+      - all
+      type: string
+      x-enum-varnames:
+      - STATUSFILTER_AFFECTED
+      - STATUSFILTER_FIXED
+      - STATUSFILTER_NOT_AFFECTED
+      - STATUSFILTER_UNDER_INVESTIGATION
+      - STATUSFILTER_ALL
+      x-go-type: packageintel.StatusFilter
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    StoredPackage:
+      additionalProperties: {}
+      description: "One package version as the dataset stores it (the vulncheck/feeds\
+        \ record): a language index document or a distro's `-purls` manifest document,\
+        \ the raw shape the browse and the backup share. Not the lookup's `PackageVersion`:\
+        \ `GET /packages?purl=` with the first `purl` gives that. Fields beyond these\
+        \ may appear as the datasets grow; clients must tolerate them."
+      example:
+        licenses:
+        - licenses
+        - licenses
+        name: name
+        vulnerabilities:
+        - remediation: remediation
+          detection: detection
+          fixed_version: fixed_version
+          arch: arch
+          subscription: subscription
+        - remediation: remediation
+          detection: detection
+          fixed_version: fixed_version
+          arch: arch
+          subscription: subscription
+        purl:
+        - purl
+        - purl
+        _timestamp: 2000-01-23T04:56:07.000+00:00
+        published_date: 2000-01-23T04:56:07.000+00:00
+        version: version
+        artifacts:
+          key: ""
+        cves:
+        - cves
+        - cves
+      properties:
+        _timestamp:
+          description: When this document was last written.
+          format: date-time
+        artifacts:
+          additionalProperties: true
+          description: "Source and binary artifacts with their checksums, when the\
+            \ registry publishes them."
+        cves:
+          items:
+            type: string
+        licenses:
+          items:
+            type: string
+        name:
+          type: string
+        published_date:
+          format: date-time
+        purl:
+          description: Every spelling the dataset stores for this version; the first
+            is canonical.
+          items: {}
+        version:
+          type: string
+        vulnerabilities:
+          description: "Per CVE, the fix as the dataset states it."
+          items:
+            $ref: '#/components/schemas/StoredPackage_vulnerabilities_inner'
+      required:
+      - name
+      - purl
+      - version
+    TierFilter:
+      description: "An evidence tier to read (fix-commit, distro-patch, version-diff,\
+        \ whole-release, strongest first), or `all` for every tier."
+      enum:
+      - fix-commit
+      - distro-patch
+      - version-diff
+      - whole-release
+      - all
+      type: string
+      x-enum-varnames:
+      - TIERFILTER_FIX_COMMIT
+      - TIERFILTER_DISTRO_PATCH
+      - TIERFILTER_VERSION_DIFF
+      - TIERFILTER_WHOLE_RELEASE
+      - TIERFILTER_ALL
+      x-go-type: filehash.TierFilter
+      x-go-type-import:
+        name: filehash
+        path: github.com/vulncheck/api/internal/service/beta/filehash
+    Upgrade:
+      description: "A version the caller could move to and how many of the listed\
+        \ vulnerabilities it resolves: per channel, the one that clears the most."
+      example:
+        resolves: 5
+        entitlement: entitlement
+        version: version
+        remaining: 5
+      properties:
+        entitlement:
+          description: The paid channel the version ships in; null for the free archive.
+          nullable: true
+          type: string
+        remaining:
+          type: integer
+        resolves:
+          type: integer
+        version:
+          type: string
+      required:
+      - entitlement
+      - remaining
+      - resolves
+      - version
+      x-go-type: packageintel.Upgrade
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    Vulnerability:
+      description: "One CVE's answer for the package version: identity, status and\
+        \ fix. Vulnerability detail (CVSS, KEV, descriptions) belongs to Exploit &\
+        \ Vulnerability Intelligence."
+      example:
+        inherited_from: inherited_from
+        aliases:
+        - aliases
+        - aliases
+        fixed_version: fixed_version
+        remediations:
+        - reason: deferred
+          advisory: advisory
+          entitlement: entitlement
+          category: vendor_fix
+          published_at: 2000-01-23
+          version: version
+          parent_fix:
+            distro: distro
+            advisory: advisory
+            version: version
+        - reason: deferred
+          advisory: advisory
+          entitlement: entitlement
+          category: vendor_fix
+          published_at: 2000-01-23
+          version: version
+          parent_fix:
+            distro: distro
+            advisory: advisory
+            version: version
+        id: id
+        source: source
+        affected_range:
+          introduced: introduced
+          last_affected: last_affected
+          fixed: fixed
+        status: affected
+      properties:
+        affected_range:
+          $ref: '#/components/schemas/AffectedRange'
+        aliases:
+          description: "GHSA, RUSTSEC, GO, DSA, USN and other ids for the same vulnerability;\
+            \ empty until the alias index exists."
+          items:
+            type: string
+          type: array
+        fixed_version:
+          description: "The fix the caller can install: from the free archive, or\
+            \ from a channel the caller named in entitlements. For a fixed version,\
+            \ the fix it is at or above."
+          nullable: true
+          type: string
+        id:
+          description: The CVE id.
+          type: string
+        inherited_from:
+          description: "The distro whose statement this finding was inherited from\
+            \ (a rebuild parent), null when stated directly."
+          nullable: true
+          type: string
+        remediations:
+          description: "The fixes available per channel, including paid ones the caller\
+            \ may not have (see the entitlements parameter)."
+          items:
+            $ref: '#/components/schemas/Remediation'
+          type: array
+        source:
+          description: The advisory source the finding came from.
+          type: string
+        status:
+          $ref: '#/components/schemas/VulnerabilityStatus'
+      required:
+      - affected_range
+      - aliases
+      - fixed_version
+      - id
+      - inherited_from
+      - remediations
+      - source
+      - status
+      x-go-type: packageintel.Vulnerability
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
+    VulnerabilityStatus:
+      description: "One enum, no paired booleans; the OpenVEX values. `fixed_version`\
+        \ and `affected_range` are informational and never imply the status."
+      enum:
+      - affected
+      - fixed
+      - not_affected
+      - under_investigation
+      type: string
+      x-enum-varnames:
+      - VULNERABILITYSTATUS_AFFECTED
+      - VULNERABILITYSTATUS_FIXED
+      - VULNERABILITYSTATUS_NOT_AFFECTED
+      - VULNERABILITYSTATUS_UNDER_INVESTIGATION
+      x-go-type: packageintel.Status
+      x-go-type-import:
+        name: packageintel
+        path: github.com/vulncheck/api/internal/service/packageintel
     advisory.A10:
       description: advisory.A10
       example:
@@ -131506,6 +135240,7 @@ components:
         cve:
         - cve
         - cve
+        updated_at: updated_at
         cnta: cnta
         cnvd:
         - cnvd
@@ -131544,6 +135279,8 @@ components:
           type: array
           uniqueItems: false
         title:
+          type: string
+        updated_at:
           type: string
         url:
           type: string
@@ -144537,8 +148274,9 @@ components:
         url:
           type: string
     advisory.IdentificationHelper:
-      additionalProperties: {}
+      additionalProperties: true
       description: advisory.IdentificationHelper
+      type: object
     advisory.Igel:
       description: advisory.Igel
       example:
@@ -145848,7 +149586,8 @@ components:
         id:
           type: string
         lol_json:
-          additionalProperties: {}
+          additionalProperties: true
+          type: object
         mitre_id:
           type: string
         references:
@@ -149326,6 +153065,9 @@ components:
           aliases:
           - aliases
           - aliases
+          upstream:
+          - upstream
+          - upstream
           references:
           - type: type
             url: url
@@ -159274,6 +163016,9 @@ components:
           aliases:
           - aliases
           - aliases
+          upstream:
+          - upstream
+          - upstream
           references:
           - type: type
             url: url
@@ -159389,6 +163134,9 @@ components:
         aliases:
         - aliases
         - aliases
+        upstream:
+        - upstream
+        - upstream
         references:
         - type: type
           url: url
@@ -159509,6 +163257,11 @@ components:
           uniqueItems: false
         summary:
           type: string
+        upstream:
+          items:
+            type: string
+          type: array
+          uniqueItems: false
         withdrawn:
           type: string
     advisory.OSVPackage:
@@ -160934,8 +164687,15 @@ components:
         src: src
         release: release
         name: name
+        epoch: epoch
         version: version
       properties:
+        epoch:
+          description: |-
+            Epoch is the RPM epoch exactly as updateinfo states it, "0" included.
+            It is omitted when the source has none, so a record without one
+            encodes exactly as it did before the field existed.
+          type: string
         filename:
           type: string
         name:
@@ -161393,8 +165153,9 @@ components:
         product_id:
           type: string
         product_identification_helper:
-          additionalProperties: {}
+          additionalProperties: true
           description: advisory.IdentificationHelper
+          type: object
     advisory.ProductBranch:
       description: |-
         ProductTree contains information about the product tree (branches only).
@@ -165945,7 +169706,8 @@ components:
         description:
           type: string
         detection:
-          additionalProperties: {}
+          additionalProperties: true
+          type: object
         false_positives:
           items:
             type: string
@@ -167959,11 +171721,13 @@ components:
           src: src
           release: release
           name: name
+          epoch: epoch
           version: version
         - filename: filename
           src: src
           release: release
           name: name
+          epoch: epoch
           version: version
         title: title
         type: type
@@ -174105,6 +177869,22 @@ components:
           type: string
         url:
           type: string
+    api.AssociatedMalwareV3Entry:
+      description: api.AssociatedMalwareV3Entry
+      example:
+        date_added: date_added
+        refsource: refsource
+        hash: hash
+      properties:
+        date_added:
+          description: DateAdded is when a canary first saw the sample.
+          type: string
+        hash:
+          description: Hash is the sample's SHA-256.
+          type: string
+        refsource:
+          description: Refsource is always "canary-malware".
+          type: string
     api.AttackerInfrastructure:
       description: api.AttackerInfrastructure
       example:
@@ -174299,9 +178079,9 @@ components:
     api.EPSS:
       description: exclude EPSS from changelog
       example:
-        epss_score: 7.061401241503109
+        epss_score: 9.301444243932576
         last_modified: last_modified
-        epss_percentile: 2.3021358869347655
+        epss_percentile: 7.061401241503109
       properties:
         epss_percentile:
           type: number
@@ -174363,16 +178143,17 @@ components:
         reported_exploited: true
         reported_exploited_by_botnets: true
         epss:
-          epss_score: 7.061401241503109
+          epss_score: 9.301444243932576
           last_modified: last_modified
-          epss_percentile: 2.3021358869347655
+          epss_percentile: 7.061401241503109
         reported_exploited_by_threat_actors: true
         reported_exploited_by_vulncheck_canaries: true
         counts:
-          threat_actors: 5
+          associated_malware: 6
+          threat_actors: 2
           ransomware_families: 5
-          botnets: 6
-          exploits: 1
+          botnets: 1
+          exploits: 5
         public_exploit_found: true
         inKEV: true
         max_exploit_maturity: max_exploit_maturity
@@ -174406,6 +178187,13 @@ components:
           name: name
           validation_level: validation_level
         commercial_exploit_found: true
+        associated_malware:
+        - date_added: date_added
+          refsource: refsource
+          hash: hash
+        - date_added: date_added
+          refsource: refsource
+          hash: hash
         date_added: date_added
         reported_exploited_by_ransomware: true
         inVCKEV: true
@@ -174443,6 +178231,11 @@ components:
         _timestamp:
           description: ignore this field when checking for differences/changes
           type: string
+        associated_malware:
+          items:
+            $ref: '#/components/schemas/api.AssociatedMalwareV3Entry'
+          type: array
+          uniqueItems: false
         commercial_exploit_found:
           type: boolean
         counts:
@@ -174539,11 +178332,14 @@ components:
     api.ExploitsV3Count:
       description: api.ExploitsV3Count
       example:
-        threat_actors: 5
+        associated_malware: 6
+        threat_actors: 2
         ransomware_families: 5
-        botnets: 6
-        exploits: 1
+        botnets: 1
+        exploits: 5
       properties:
+        associated_malware:
+          type: integer
         botnets:
           type: integer
         exploits:
@@ -177108,6 +180904,7 @@ components:
               versionStartIncluding: versionStartIncluding
           negate: true
           operator: operator
+        updated_at: updated_at
         documentGenerationDate: documentGenerationDate
         cisaRequiredAction: cisaRequiredAction
         weaknesses:
@@ -177338,9 +181135,9 @@ components:
         lastModified: lastModified
         metrics:
           epss:
-            epss_score: 7.061401241503109
+            epss_score: 9.301444243932576
             last_modified: last_modified
-            epss_percentile: 2.3021358869347655
+            epss_percentile: 7.061401241503109
           threatCVSSV40Secondary:
           - associatedBaseMetricV40:
               baseScore: 5.637376656633329
@@ -177824,6 +181621,8 @@ components:
           type: array
           uniqueItems: false
         sourceIdentifier:
+          type: string
+        updated_at:
           type: string
         vcConfigurations:
           items:
@@ -178754,9 +182553,9 @@ components:
       description: api.NVD20MetricExtended
       example:
         epss:
-          epss_score: 7.061401241503109
+          epss_score: 9.301444243932576
           last_modified: last_modified
-          epss_percentile: 2.3021358869347655
+          epss_percentile: 7.061401241503109
         threatCVSSV40Secondary:
         - associatedBaseMetricV40:
             baseScore: 5.637376656633329
@@ -180087,8 +183886,15 @@ components:
         src: src
         release: release
         name: name
+        epoch: epoch
         version: version
       properties:
+        epoch:
+          description: |-
+            Epoch is the RPM epoch exactly as updateinfo states it, "0" included.
+            It is omitted when the source has none, so a record without one
+            encodes exactly as it did before the field existed.
+          type: string
         filename:
           type: string
         name:
@@ -180366,11 +184172,13 @@ components:
           src: src
           release: release
           name: name
+          epoch: epoch
           version: version
         - filename: filename
           src: src
           release: release
           name: name
+          epoch: epoch
           version: version
         title: title
         type: type
@@ -183450,6 +187258,9 @@ components:
             scan_id: rsc_01JBX7Q8M4T2V9K3N6P0R5S1W8
             target:
               cidr: 203.0.113.0/24
+              hostnames:
+              - shop.example
+              - admin.example
               transport: tcp
               ports:
               - "443"
@@ -183458,6 +187269,9 @@ components:
             scan_id: rsc_01JBX7Q8M4T2V9K3N6P0R5S1W8
             target:
               cidr: 203.0.113.0/24
+              hostnames:
+              - shop.example
+              - admin.example
               transport: tcp
               ports:
               - "443"
@@ -183482,6 +187296,9 @@ components:
             status: completed
             target:
               cidr: 203.0.113.0/24
+              hostnames:
+              - shop.example
+              - admin.example
               transport: tcp
               ports:
               - "443"
@@ -183490,6 +187307,9 @@ components:
             status: completed
             target:
               cidr: 203.0.113.0/24
+              hostnames:
+              - shop.example
+              - admin.example
               transport: tcp
               ports:
               - "443"
@@ -191479,6 +195299,7 @@ components:
           cve:
           - cve
           - cve
+          updated_at: updated_at
           cnta: cnta
           cnvd:
           - cnvd
@@ -191495,6 +195316,7 @@ components:
           cve:
           - cve
           - cve
+          updated_at: updated_at
           cnta: cnta
           cnvd:
           - cnvd
@@ -208532,6 +212354,9 @@ components:
             aliases:
             - aliases
             - aliases
+            upstream:
+            - upstream
+            - upstream
             references:
             - type: type
               url: url
@@ -208634,6 +212459,9 @@ components:
             aliases:
             - aliases
             - aliases
+            upstream:
+            - upstream
+            - upstream
             references:
             - type: type
               url: url
@@ -222621,6 +226449,9 @@ components:
             aliases:
             - aliases
             - aliases
+            upstream:
+            - upstream
+            - upstream
             references:
             - type: type
               url: url
@@ -222722,6 +226553,9 @@ components:
             aliases:
             - aliases
             - aliases
+            upstream:
+            - upstream
+            - upstream
             references:
             - type: type
               url: url
@@ -235314,11 +239148,13 @@ components:
             src: src
             release: release
             name: name
+            epoch: epoch
             version: version
           - filename: filename
             src: src
             release: release
             name: name
+            epoch: epoch
             version: version
           title: title
           type: type
@@ -235347,11 +239183,13 @@ components:
             src: src
             release: release
             name: name
+            epoch: epoch
             version: version
           - filename: filename
             src: src
             release: release
             name: name
+            epoch: epoch
             version: version
           title: title
           type: type
@@ -244432,16 +248270,17 @@ components:
           reported_exploited: true
           reported_exploited_by_botnets: true
           epss:
-            epss_score: 7.061401241503109
+            epss_score: 9.301444243932576
             last_modified: last_modified
-            epss_percentile: 2.3021358869347655
+            epss_percentile: 7.061401241503109
           reported_exploited_by_threat_actors: true
           reported_exploited_by_vulncheck_canaries: true
           counts:
-            threat_actors: 5
+            associated_malware: 6
+            threat_actors: 2
             ransomware_families: 5
-            botnets: 6
-            exploits: 1
+            botnets: 1
+            exploits: 5
           public_exploit_found: true
           inKEV: true
           max_exploit_maturity: max_exploit_maturity
@@ -244475,6 +248314,13 @@ components:
             name: name
             validation_level: validation_level
           commercial_exploit_found: true
+          associated_malware:
+          - date_added: date_added
+            refsource: refsource
+            hash: hash
+          - date_added: date_added
+            refsource: refsource
+            hash: hash
           date_added: date_added
           reported_exploited_by_ransomware: true
           inVCKEV: true
@@ -244513,16 +248359,17 @@ components:
           reported_exploited: true
           reported_exploited_by_botnets: true
           epss:
-            epss_score: 7.061401241503109
+            epss_score: 9.301444243932576
             last_modified: last_modified
-            epss_percentile: 2.3021358869347655
+            epss_percentile: 7.061401241503109
           reported_exploited_by_threat_actors: true
           reported_exploited_by_vulncheck_canaries: true
           counts:
-            threat_actors: 5
+            associated_malware: 6
+            threat_actors: 2
             ransomware_families: 5
-            botnets: 6
-            exploits: 1
+            botnets: 1
+            exploits: 5
           public_exploit_found: true
           inKEV: true
           max_exploit_maturity: max_exploit_maturity
@@ -244556,6 +248403,13 @@ components:
             name: name
             validation_level: validation_level
           commercial_exploit_found: true
+          associated_malware:
+          - date_added: date_added
+            refsource: refsource
+            hash: hash
+          - date_added: date_added
+            refsource: refsource
+            hash: hash
           date_added: date_added
           reported_exploited_by_ransomware: true
           inVCKEV: true
@@ -247608,6 +251462,7 @@ components:
                 versionStartIncluding: versionStartIncluding
             negate: true
             operator: operator
+          updated_at: updated_at
           documentGenerationDate: documentGenerationDate
           cisaRequiredAction: cisaRequiredAction
           weaknesses:
@@ -247838,9 +251693,9 @@ components:
           lastModified: lastModified
           metrics:
             epss:
-              epss_score: 7.061401241503109
+              epss_score: 9.301444243932576
               last_modified: last_modified
-              epss_percentile: 2.3021358869347655
+              epss_percentile: 7.061401241503109
             threatCVSSV40Secondary:
             - associatedBaseMetricV40:
                 baseScore: 5.637376656633329
@@ -248606,6 +252461,7 @@ components:
                 versionStartIncluding: versionStartIncluding
             negate: true
             operator: operator
+          updated_at: updated_at
           documentGenerationDate: documentGenerationDate
           cisaRequiredAction: cisaRequiredAction
           weaknesses:
@@ -248836,9 +252692,9 @@ components:
           lastModified: lastModified
           metrics:
             epss:
-              epss_score: 7.061401241503109
+              epss_score: 9.301444243932576
               last_modified: last_modified
-              epss_percentile: 2.3021358869347655
+              epss_percentile: 7.061401241503109
             threatCVSSV40Secondary:
             - associatedBaseMetricV40:
                 baseScore: 5.637376656633329
@@ -249841,11 +253697,13 @@ components:
             src: src
             release: release
             name: name
+            epoch: epoch
             version: version
           - filename: filename
             src: src
             release: release
             name: name
+            epoch: epoch
             version: version
           title: title
           type: type
@@ -249874,11 +253732,13 @@ components:
             src: src
             release: release
             name: name
+            epoch: epoch
             version: version
           - filename: filename
             src: src
             release: release
             name: name
+            epoch: epoch
             version: version
           title: title
           type: type
@@ -250398,6 +254258,9 @@ components:
             status: completed
             target:
               cidr: 203.0.113.0/24
+              hostnames:
+              - shop.example
+              - admin.example
               transport: tcp
               ports:
               - "443"
@@ -250406,6 +254269,9 @@ components:
             status: completed
             target:
               cidr: 203.0.113.0/24
+              hostnames:
+              - shop.example
+              - admin.example
               transport: tcp
               ports:
               - "443"
@@ -250418,6 +254284,9 @@ components:
             status: completed
             target:
               cidr: 203.0.113.0/24
+              hostnames:
+              - shop.example
+              - admin.example
               transport: tcp
               ports:
               - "443"
@@ -250426,6 +254295,9 @@ components:
             status: completed
             target:
               cidr: 203.0.113.0/24
+              hostnames:
+              - shop.example
+              - admin.example
               transport: tcp
               ports:
               - "443"
@@ -256004,6 +259876,9 @@ components:
           scan_id: rsc_01JBX7Q8M4T2V9K3N6P0R5S1W8
           target:
             cidr: 203.0.113.0/24
+            hostnames:
+            - shop.example
+            - admin.example
             transport: tcp
             ports:
             - "443"
@@ -256012,6 +259887,9 @@ components:
           scan_id: rsc_01JBX7Q8M4T2V9K3N6P0R5S1W8
           target:
             cidr: 203.0.113.0/24
+            hostnames:
+            - shop.example
+            - admin.example
             transport: tcp
             ports:
             - "443"
@@ -256039,6 +259917,9 @@ components:
         scan_id: rsc_01JBX7Q8M4T2V9K3N6P0R5S1W8
         target:
           cidr: 203.0.113.0/24
+          hostnames:
+          - shop.example
+          - admin.example
           transport: tcp
           ports:
           - "443"
@@ -256072,6 +259953,9 @@ components:
           status: completed
           target:
             cidr: 203.0.113.0/24
+            hostnames:
+            - shop.example
+            - admin.example
             transport: tcp
             ports:
             - "443"
@@ -256080,6 +259964,9 @@ components:
           status: completed
           target:
             cidr: 203.0.113.0/24
+            hostnames:
+            - shop.example
+            - admin.example
             transport: tcp
             ports:
             - "443"
@@ -256115,6 +260002,9 @@ components:
       description: v3controllers.TargetIntelRescanTarget
       example:
         cidr: 203.0.113.0/24
+        hostnames:
+        - shop.example
+        - admin.example
         transport: tcp
         ports:
         - "443"
@@ -256125,6 +260015,21 @@ components:
             \ given"
           example: 203.0.113.0/24
           type: string
+        hostnames:
+          description: |-
+            Hostnames are virtual hosts to grab on a single-address tcp target, each sent as the
+            TLS SNI and HTTP Host beside the plain grab. Lowercased, de-duplicated, at most 64.
+            They do not count against quota. Limitation: the per-hostname results are scanned and
+            stored but not yet exported to the target-intel index, so GET /index/target-intel
+            returns only the plain grab for the target and its status is completed on that row
+            alone.
+          example:
+          - shop.example
+          - admin.example
+          items:
+            type: string
+          type: array
+          uniqueItems: false
         ports:
           description: single ports and a-b ranges
           example:
@@ -256149,6 +260054,9 @@ components:
         status: completed
         target:
           cidr: 203.0.113.0/24
+          hostnames:
+          - shop.example
+          - admin.example
           transport: tcp
           ports:
           - "443"
@@ -256174,10 +260082,152 @@ components:
           type: string
         target:
           $ref: '#/components/schemas/v3controllers.TargetIntelRescanTarget'
+    listEcosystems_200_response:
+      allOf:
+      - $ref: '#/components/schemas/Envelope'
+      - properties:
+          _meta:
+            $ref: '#/components/schemas/Meta'
+          data:
+            items:
+              $ref: '#/components/schemas/Ecosystem'
+            type: array
+      example:
+        data:
+        - entitlements:
+          - entitlements
+          - entitlements
+          package_count: 1
+          entitled: true
+          features:
+            reverse_lookup: true
+            backup: true
+            package_lookup: true
+            browse: true
+          kind: kind
+          id: id
+          last_published: 2000-01-23T04:56:07.000+00:00
+          purl_types:
+          - purl_types
+          - purl_types
+          releases:
+          - distro: distro
+            id: id
+          - distro: distro
+            id: id
+        - entitlements:
+          - entitlements
+          - entitlements
+          package_count: 1
+          entitled: true
+          features:
+            reverse_lookup: true
+            backup: true
+            package_lookup: true
+            browse: true
+          kind: kind
+          id: id
+          last_published: 2000-01-23T04:56:07.000+00:00
+          purl_types:
+          - purl_types
+          - purl_types
+          releases:
+          - distro: distro
+            id: id
+          - distro: distro
+            id: id
+        _meta:
+          total_documents: 6
+          timestamp: 2000-01-23T04:56:07.000+00:00
+        _benchmark: 0.8008281904610115
+    getEcosystem_200_response:
+      allOf:
+      - $ref: '#/components/schemas/Envelope'
+      - properties:
+          _meta:
+            $ref: '#/components/schemas/Meta'
+          data:
+            $ref: '#/components/schemas/Ecosystem'
+      example:
+        data:
+          entitlements:
+          - entitlements
+          - entitlements
+          package_count: 1
+          entitled: true
+          features:
+            reverse_lookup: true
+            backup: true
+            package_lookup: true
+            browse: true
+          kind: kind
+          id: id
+          last_published: 2000-01-23T04:56:07.000+00:00
+          purl_types:
+          - purl_types
+          - purl_types
+          releases:
+          - distro: distro
+            id: id
+          - distro: distro
+            id: id
+        _meta:
+          total_documents: 6
+          timestamp: 2000-01-23T04:56:07.000+00:00
+        _benchmark: 0.8008281904610115
+    getStatus_200_response:
+      allOf:
+      - $ref: '#/components/schemas/Envelope'
+      - properties:
+          _meta:
+            $ref: '#/components/schemas/Meta'
+          data:
+            $ref: '#/components/schemas/Status'
+      example:
+        data:
+          degraded_by:
+          - degraded_by
+          - degraded_by
+          datasets:
+          - ecosystem: ecosystem
+            unavailable_modes:
+            - unavailable_modes
+            - unavailable_modes
+            backup_published: 2000-01-23T04:56:07.000+00:00
+            last_published: 2000-01-23T04:56:07.000+00:00
+            status: ok
+          - ecosystem: ecosystem
+            unavailable_modes:
+            - unavailable_modes
+            - unavailable_modes
+            backup_published: 2000-01-23T04:56:07.000+00:00
+            last_published: 2000-01-23T04:56:07.000+00:00
+            status: ok
+          status: ok
+        _meta:
+          total_documents: 6
+          timestamp: 2000-01-23T04:56:07.000+00:00
+        _benchmark: 0.8008281904610115
     target_intel_rescan_post_request:
       oneOf:
       - type: object
       - $ref: '#/components/schemas/v3controllers.TargetIntelRescanRequest'
+    StoredPackage_vulnerabilities_inner:
+      example:
+        remediation: remediation
+        detection: detection
+        fixed_version: fixed_version
+        arch: arch
+        subscription: subscription
+      properties:
+        arch: {}
+        detection:
+          description: The CVE id.
+        fixed_version: {}
+        remediation:
+          description: "Why there is no fix: `wontfix`, `deferred` or `investigating`."
+        subscription:
+          description: "The paid channel that ships the fix, when one does."
   securitySchemes:
     Bearer:
       in: header
