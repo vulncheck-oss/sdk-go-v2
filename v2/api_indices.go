@@ -94783,391 +94783,6 @@ func (a *IndicesAPIService) IndexInitialAccessGetExecute(r ApiIndexInitialAccess
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
-type ApiIndexInitialAccessGitGetRequest struct {
-	ctx context.Context
-	ApiService *IndicesAPIService
-	page *int32
-	limit *int32
-	cursor *string
-	startCursor *string
-	order *string
-	sort *string
-	cve *string
-	alias *string
-	iava *string
-	jvndb *string
-	ilvn *string
-	threatActor *string
-	mitreId *string
-	mispId *string
-	ransomware *string
-	botnet *string
-	published *string
-	date *string
-	updatedAtStartDate *string
-	updatedAtEndDate *string
-	lastModStartDate *string
-	lastModEndDate *string
-	pubStartDate *string
-	pubEndDate *string
-}
-
-// set the page number of the response
-func (r ApiIndexInitialAccessGitGetRequest) Page(page int32) ApiIndexInitialAccessGitGetRequest {
-	r.page = &page
-	return r
-}
-
-// limit the number of findings in the response
-func (r ApiIndexInitialAccessGitGetRequest) Limit(limit int32) ApiIndexInitialAccessGitGetRequest {
-	r.limit = &limit
-	return r
-}
-
-// continue server-side paging using a cursor id
-func (r ApiIndexInitialAccessGitGetRequest) Cursor(cursor string) ApiIndexInitialAccessGitGetRequest {
-	r.cursor = &cursor
-	return r
-}
-
-// request server-side paging
-func (r ApiIndexInitialAccessGitGetRequest) StartCursor(startCursor string) ApiIndexInitialAccessGitGetRequest {
-	r.startCursor = &startCursor
-	return r
-}
-
-// direction of the sort
-func (r ApiIndexInitialAccessGitGetRequest) Order(order string) ApiIndexInitialAccessGitGetRequest {
-	r.order = &order
-	return r
-}
-
-// field by which to sort the results
-func (r ApiIndexInitialAccessGitGetRequest) Sort(sort string) ApiIndexInitialAccessGitGetRequest {
-	r.sort = &sort
-	return r
-}
-
-// Specify a CVE ID to search with.
-func (r ApiIndexInitialAccessGitGetRequest) Cve(cve string) ApiIndexInitialAccessGitGetRequest {
-	r.cve = &cve
-	return r
-}
-
-// Specify a vulnerability alias to search with.
-func (r ApiIndexInitialAccessGitGetRequest) Alias(alias string) ApiIndexInitialAccessGitGetRequest {
-	r.alias = &alias
-	return r
-}
-
-// Specify an IAVA ID to search with.
-func (r ApiIndexInitialAccessGitGetRequest) Iava(iava string) ApiIndexInitialAccessGitGetRequest {
-	r.iava = &iava
-	return r
-}
-
-// Specify a JVNDB ID to search with.
-func (r ApiIndexInitialAccessGitGetRequest) Jvndb(jvndb string) ApiIndexInitialAccessGitGetRequest {
-	r.jvndb = &jvndb
-	return r
-}
-
-// Specify an ILVN ID to search with.
-func (r ApiIndexInitialAccessGitGetRequest) Ilvn(ilvn string) ApiIndexInitialAccessGitGetRequest {
-	r.ilvn = &ilvn
-	return r
-}
-
-// Specify a threat actor name to search with.
-func (r ApiIndexInitialAccessGitGetRequest) ThreatActor(threatActor string) ApiIndexInitialAccessGitGetRequest {
-	r.threatActor = &threatActor
-	return r
-}
-
-// Specify a MITRE ID to search with.
-func (r ApiIndexInitialAccessGitGetRequest) MitreId(mitreId string) ApiIndexInitialAccessGitGetRequest {
-	r.mitreId = &mitreId
-	return r
-}
-
-// Specify a MISP ID to search with.
-func (r ApiIndexInitialAccessGitGetRequest) MispId(mispId string) ApiIndexInitialAccessGitGetRequest {
-	r.mispId = &mispId
-	return r
-}
-
-// Specify a ransomeware family name to search with.
-func (r ApiIndexInitialAccessGitGetRequest) Ransomware(ransomware string) ApiIndexInitialAccessGitGetRequest {
-	r.ransomware = &ransomware
-	return r
-}
-
-// Specify a botnet name to search with.
-func (r ApiIndexInitialAccessGitGetRequest) Botnet(botnet string) ApiIndexInitialAccessGitGetRequest {
-	r.botnet = &botnet
-	return r
-}
-
-// Specify a published date
-func (r ApiIndexInitialAccessGitGetRequest) Published(published string) ApiIndexInitialAccessGitGetRequest {
-	r.published = &published
-	return r
-}
-
-// Specify an exact published date to filter with.
-func (r ApiIndexInitialAccessGitGetRequest) Date(date string) ApiIndexInitialAccessGitGetRequest {
-	r.date = &date
-	return r
-}
-
-// Specify a starting &#39;updated-at&#39; date to filter with.
-func (r ApiIndexInitialAccessGitGetRequest) UpdatedAtStartDate(updatedAtStartDate string) ApiIndexInitialAccessGitGetRequest {
-	r.updatedAtStartDate = &updatedAtStartDate
-	return r
-}
-
-// Specify an ending &#39;updated-at&#39; date to filter with.
-func (r ApiIndexInitialAccessGitGetRequest) UpdatedAtEndDate(updatedAtEndDate string) ApiIndexInitialAccessGitGetRequest {
-	r.updatedAtEndDate = &updatedAtEndDate
-	return r
-}
-
-// Specify a starting last modified date to filter with.
-func (r ApiIndexInitialAccessGitGetRequest) LastModStartDate(lastModStartDate string) ApiIndexInitialAccessGitGetRequest {
-	r.lastModStartDate = &lastModStartDate
-	return r
-}
-
-// Specify an ending last modified date to filter with.
-func (r ApiIndexInitialAccessGitGetRequest) LastModEndDate(lastModEndDate string) ApiIndexInitialAccessGitGetRequest {
-	r.lastModEndDate = &lastModEndDate
-	return r
-}
-
-// Specify a starting published date to filter with.
-func (r ApiIndexInitialAccessGitGetRequest) PubStartDate(pubStartDate string) ApiIndexInitialAccessGitGetRequest {
-	r.pubStartDate = &pubStartDate
-	return r
-}
-
-// Specify an ending published date to filter with.
-func (r ApiIndexInitialAccessGitGetRequest) PubEndDate(pubEndDate string) ApiIndexInitialAccessGitGetRequest {
-	r.pubEndDate = &pubEndDate
-	return r
-}
-
-func (r ApiIndexInitialAccessGitGetRequest) Execute() (*RenderResponseWithMetadataArrayApiInitialAccessPaginatePagination, *http.Response, error) {
-	return r.ApiService.IndexInitialAccessGitGetExecute(r)
-}
-
-/*
-IndexInitialAccessGitGet Return vulnerability data stored in index \"initial-access-git\"
-
-### Overview
-This endpoint allows you to retrieve a paginated list of all documents from the initial-access-git index. \
-By default, a maximum of 100 documents are shown per page.
-
-**Index Description:** Available only as a backup, not as queryable records: the Initial Access detection artifacts hosted on git.vulncheck.com, offered only to licensed subscribers of VulnCheck Initial Access Intelligence. The initial-access index holds the per-CVE records that list these artifacts.
-
-### Paging Over Large Data (cursor)
-In order to allow users to iterate over large index datasets, this endpoint provides a server-side
-"cursor" mechanism. To use the cursor, first call `GET /index/initial-access-git?start_cursor`, the response will
-have a `next_cursor` id that clients will need to pass as a query parameter to the next request like
-`GET /index/initial-access-git?cursor=<next_cursor_id>`
-
-
- @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @return ApiIndexInitialAccessGitGetRequest
-*/
-func (a *IndicesAPIService) IndexInitialAccessGitGet(ctx context.Context) ApiIndexInitialAccessGitGetRequest {
-	return ApiIndexInitialAccessGitGetRequest{
-		ApiService: a,
-		ctx: ctx,
-	}
-}
-
-// Execute executes the request
-//  @return RenderResponseWithMetadataArrayApiInitialAccessPaginatePagination
-func (a *IndicesAPIService) IndexInitialAccessGitGetExecute(r ApiIndexInitialAccessGitGetRequest) (*RenderResponseWithMetadataArrayApiInitialAccessPaginatePagination, *http.Response, error) {
-	var (
-		localVarHTTPMethod   = http.MethodGet
-		localVarPostBody     interface{}
-		formFiles            []formFile
-		localVarReturnValue  *RenderResponseWithMetadataArrayApiInitialAccessPaginatePagination
-	)
-
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "IndicesAPIService.IndexInitialAccessGitGet")
-	if err != nil {
-		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
-	}
-
-	localVarPath := localBasePath + "/v3/index/initial-access-git"
-
-	localVarHeaderParams := make(map[string]string)
-	localVarQueryParams := url.Values{}
-	localVarFormParams := url.Values{}
-
-	if r.page != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "page", r.page, "form", "")
-	}
-	if r.limit != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "limit", r.limit, "form", "")
-	}
-	if r.cursor != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "cursor", r.cursor, "form", "")
-	}
-	if r.startCursor != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "start_cursor", r.startCursor, "form", "")
-	}
-	if r.order != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "order", r.order, "form", "")
-	}
-	if r.sort != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "sort", r.sort, "form", "")
-	}
-	if r.cve != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "cve", r.cve, "form", "")
-	}
-	if r.alias != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "alias", r.alias, "form", "")
-	}
-	if r.iava != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "iava", r.iava, "form", "")
-	}
-	if r.jvndb != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "jvndb", r.jvndb, "form", "")
-	}
-	if r.ilvn != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "ilvn", r.ilvn, "form", "")
-	}
-	if r.threatActor != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "threat_actor", r.threatActor, "form", "")
-	}
-	if r.mitreId != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "mitre_id", r.mitreId, "form", "")
-	}
-	if r.mispId != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "misp_id", r.mispId, "form", "")
-	}
-	if r.ransomware != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "ransomware", r.ransomware, "form", "")
-	}
-	if r.botnet != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "botnet", r.botnet, "form", "")
-	}
-	if r.published != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "published", r.published, "form", "")
-	}
-	if r.date != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "date", r.date, "form", "")
-	}
-	if r.updatedAtStartDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "updatedAtStartDate", r.updatedAtStartDate, "form", "")
-	}
-	if r.updatedAtEndDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "updatedAtEndDate", r.updatedAtEndDate, "form", "")
-	}
-	if r.lastModStartDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "lastModStartDate", r.lastModStartDate, "form", "")
-	}
-	if r.lastModEndDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "lastModEndDate", r.lastModEndDate, "form", "")
-	}
-	if r.pubStartDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "pubStartDate", r.pubStartDate, "form", "")
-	}
-	if r.pubEndDate != nil {
-		parameterAddToHeaderOrQuery(localVarQueryParams, "pubEndDate", r.pubEndDate, "form", "")
-	}
-	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{}
-
-	// set Content-Type header
-	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
-	if localVarHTTPContentType != "" {
-		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
-	}
-
-	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/json"}
-
-	// set Accept header
-	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
-	if localVarHTTPHeaderAccept != "" {
-		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
-	}
-	if r.ctx != nil {
-		// API Key Authentication
-		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
-			if apiKey, ok := auth["Bearer"]; ok {
-				var key string
-				if apiKey.Prefix != "" {
-					key = apiKey.Prefix + " " + apiKey.Key
-				} else {
-					key = apiKey.Key
-				}
-				localVarHeaderParams["Authorization"] = key
-			}
-		}
-	}
-	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
-	if err != nil {
-		return localVarReturnValue, nil, err
-	}
-
-	localVarHTTPResponse, err := a.client.callAPI(req)
-	if err != nil || localVarHTTPResponse == nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
-	localVarHTTPResponse.Body.Close()
-	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
-	if err != nil {
-		return localVarReturnValue, localVarHTTPResponse, err
-	}
-
-	if localVarHTTPResponse.StatusCode >= 300 {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
-		}
-		if localVarHTTPResponse.StatusCode == 404 {
-			var v string
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-			return localVarReturnValue, localVarHTTPResponse, newErr
-		}
-		if localVarHTTPResponse.StatusCode == 500 {
-			var v string
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return localVarReturnValue, localVarHTTPResponse, newErr
-			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-	if err != nil {
-		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
-			error: err.Error(),
-		}
-		return localVarReturnValue, localVarHTTPResponse, newErr
-	}
-
-	return localVarReturnValue, localVarHTTPResponse, nil
-}
-
 type ApiIndexIntelGetRequest struct {
 	ctx context.Context
 	ApiService *IndicesAPIService
@@ -185504,6 +185119,7 @@ type ApiIndexVulncheckCanaries10dGetRequest struct {
 	srcIp *string
 	srcAsn *string
 	cidr *string
+	category *string
 	date *string
 	updatedAtStartDate *string
 	updatedAtEndDate *string
@@ -185588,6 +185204,12 @@ func (r ApiIndexVulncheckCanaries10dGetRequest) SrcAsn(srcAsn string) ApiIndexVu
 // Specify an IPv4 or IPv6 CIDR
 func (r ApiIndexVulncheckCanaries10dGetRequest) Cidr(cidr string) ApiIndexVulncheckCanaries10dGetRequest {
 	r.cidr = &cidr
+	return r
+}
+
+// Alert category, e.g. bruteforcing
+func (r ApiIndexVulncheckCanaries10dGetRequest) Category(category string) ApiIndexVulncheckCanaries10dGetRequest {
+	r.category = &category
 	return r
 }
 
@@ -185723,6 +185345,9 @@ func (a *IndicesAPIService) IndexVulncheckCanaries10dGetExecute(r ApiIndexVulnch
 	if r.cidr != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "cidr", r.cidr, "form", "")
 	}
+	if r.category != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "category", r.category, "form", "")
+	}
 	if r.date != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "date", r.date, "form", "")
 	}
@@ -185849,6 +185474,7 @@ type ApiIndexVulncheckCanaries30dGetRequest struct {
 	srcIp *string
 	srcAsn *string
 	cidr *string
+	category *string
 	date *string
 	updatedAtStartDate *string
 	updatedAtEndDate *string
@@ -185933,6 +185559,12 @@ func (r ApiIndexVulncheckCanaries30dGetRequest) SrcAsn(srcAsn string) ApiIndexVu
 // Specify an IPv4 or IPv6 CIDR
 func (r ApiIndexVulncheckCanaries30dGetRequest) Cidr(cidr string) ApiIndexVulncheckCanaries30dGetRequest {
 	r.cidr = &cidr
+	return r
+}
+
+// Alert category, e.g. bruteforcing
+func (r ApiIndexVulncheckCanaries30dGetRequest) Category(category string) ApiIndexVulncheckCanaries30dGetRequest {
+	r.category = &category
 	return r
 }
 
@@ -186068,6 +185700,9 @@ func (a *IndicesAPIService) IndexVulncheckCanaries30dGetExecute(r ApiIndexVulnch
 	if r.cidr != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "cidr", r.cidr, "form", "")
 	}
+	if r.category != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "category", r.category, "form", "")
+	}
 	if r.date != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "date", r.date, "form", "")
 	}
@@ -186194,6 +185829,7 @@ type ApiIndexVulncheckCanaries3dGetRequest struct {
 	srcIp *string
 	srcAsn *string
 	cidr *string
+	category *string
 	date *string
 	updatedAtStartDate *string
 	updatedAtEndDate *string
@@ -186278,6 +185914,12 @@ func (r ApiIndexVulncheckCanaries3dGetRequest) SrcAsn(srcAsn string) ApiIndexVul
 // Specify an IPv4 or IPv6 CIDR
 func (r ApiIndexVulncheckCanaries3dGetRequest) Cidr(cidr string) ApiIndexVulncheckCanaries3dGetRequest {
 	r.cidr = &cidr
+	return r
+}
+
+// Alert category, e.g. bruteforcing
+func (r ApiIndexVulncheckCanaries3dGetRequest) Category(category string) ApiIndexVulncheckCanaries3dGetRequest {
+	r.category = &category
 	return r
 }
 
@@ -186413,6 +186055,9 @@ func (a *IndicesAPIService) IndexVulncheckCanaries3dGetExecute(r ApiIndexVulnche
 	if r.cidr != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "cidr", r.cidr, "form", "")
 	}
+	if r.category != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "category", r.category, "form", "")
+	}
 	if r.date != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "date", r.date, "form", "")
 	}
@@ -186539,6 +186184,7 @@ type ApiIndexVulncheckCanaries90dGetRequest struct {
 	srcIp *string
 	srcAsn *string
 	cidr *string
+	category *string
 	date *string
 	updatedAtStartDate *string
 	updatedAtEndDate *string
@@ -186623,6 +186269,12 @@ func (r ApiIndexVulncheckCanaries90dGetRequest) SrcAsn(srcAsn string) ApiIndexVu
 // Specify an IPv4 or IPv6 CIDR
 func (r ApiIndexVulncheckCanaries90dGetRequest) Cidr(cidr string) ApiIndexVulncheckCanaries90dGetRequest {
 	r.cidr = &cidr
+	return r
+}
+
+// Alert category, e.g. bruteforcing
+func (r ApiIndexVulncheckCanaries90dGetRequest) Category(category string) ApiIndexVulncheckCanaries90dGetRequest {
+	r.category = &category
 	return r
 }
 
@@ -186758,6 +186410,9 @@ func (a *IndicesAPIService) IndexVulncheckCanaries90dGetExecute(r ApiIndexVulnch
 	if r.cidr != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "cidr", r.cidr, "form", "")
 	}
+	if r.category != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "category", r.category, "form", "")
+	}
 	if r.date != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "date", r.date, "form", "")
 	}
@@ -186884,6 +186539,7 @@ type ApiIndexVulncheckCanariesGetRequest struct {
 	srcIp *string
 	srcAsn *string
 	cidr *string
+	category *string
 	date *string
 	updatedAtStartDate *string
 	updatedAtEndDate *string
@@ -186968,6 +186624,12 @@ func (r ApiIndexVulncheckCanariesGetRequest) SrcAsn(srcAsn string) ApiIndexVulnc
 // Specify an IPv4 or IPv6 CIDR
 func (r ApiIndexVulncheckCanariesGetRequest) Cidr(cidr string) ApiIndexVulncheckCanariesGetRequest {
 	r.cidr = &cidr
+	return r
+}
+
+// Alert category, e.g. bruteforcing
+func (r ApiIndexVulncheckCanariesGetRequest) Category(category string) ApiIndexVulncheckCanariesGetRequest {
+	r.category = &category
 	return r
 }
 
@@ -187102,6 +186764,9 @@ func (a *IndicesAPIService) IndexVulncheckCanariesGetExecute(r ApiIndexVulncheck
 	}
 	if r.cidr != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "cidr", r.cidr, "form", "")
+	}
+	if r.category != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "category", r.category, "form", "")
 	}
 	if r.date != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "date", r.date, "form", "")

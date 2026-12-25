@@ -20,6 +20,8 @@ var _ MappedNullable = &ApiPackage{}
 
 // ApiPackage api.Package
 type ApiPackage struct {
+	// Epoch is the RPM epoch exactly as updateinfo states it, \"0\" included. It is omitted when the source has none, so a record without one encodes exactly as it did before the field existed.
+	Epoch *string `json:"epoch,omitempty"`
 	Filename *string `json:"filename,omitempty"`
 	// sort
 	Name *string `json:"name,omitempty"`
@@ -43,6 +45,38 @@ func NewApiPackage() *ApiPackage {
 func NewApiPackageWithDefaults() *ApiPackage {
 	this := ApiPackage{}
 	return &this
+}
+
+// GetEpoch returns the Epoch field value if set, zero value otherwise.
+func (o *ApiPackage) GetEpoch() string {
+	if o == nil || IsNil(o.Epoch) {
+		var ret string
+		return ret
+	}
+	return *o.Epoch
+}
+
+// GetEpochOk returns a tuple with the Epoch field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ApiPackage) GetEpochOk() (*string, bool) {
+	if o == nil || IsNil(o.Epoch) {
+		return nil, false
+	}
+	return o.Epoch, true
+}
+
+// HasEpoch returns a boolean if a field has been set.
+func (o *ApiPackage) HasEpoch() bool {
+	if o != nil && !IsNil(o.Epoch) {
+		return true
+	}
+
+	return false
+}
+
+// SetEpoch gets a reference to the given string and assigns it to the Epoch field.
+func (o *ApiPackage) SetEpoch(v string) {
+	o.Epoch = &v
 }
 
 // GetFilename returns the Filename field value if set, zero value otherwise.
@@ -215,6 +249,9 @@ func (o ApiPackage) MarshalJSON() ([]byte, error) {
 
 func (o ApiPackage) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Epoch) {
+		toSerialize["epoch"] = o.Epoch
+	}
 	if !IsNil(o.Filename) {
 		toSerialize["filename"] = o.Filename
 	}

@@ -54,11 +54,21 @@ type APIClient struct {
 
 	BackupAPI *BackupAPIService
 
+	EcosystemsAPI *EcosystemsAPIService
+
 	EndpointsAPI *EndpointsAPIService
+
+	FilesAPI *FilesAPIService
 
 	IndicesAPI *IndicesAPIService
 
 	NvdAPI *NvdAPIService
+
+	PackagesAPI *PackagesAPIService
+
+	ServiceAPI *ServiceAPIService
+
+	VulnerabilitiesAPI *VulnerabilitiesAPIService
 }
 
 type service struct {
@@ -79,9 +89,14 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	// API Services
 	c.AdvisoryAPI = (*AdvisoryAPIService)(&c.common)
 	c.BackupAPI = (*BackupAPIService)(&c.common)
+	c.EcosystemsAPI = (*EcosystemsAPIService)(&c.common)
 	c.EndpointsAPI = (*EndpointsAPIService)(&c.common)
+	c.FilesAPI = (*FilesAPIService)(&c.common)
 	c.IndicesAPI = (*IndicesAPIService)(&c.common)
 	c.NvdAPI = (*NvdAPIService)(&c.common)
+	c.PackagesAPI = (*PackagesAPIService)(&c.common)
+	c.ServiceAPI = (*ServiceAPIService)(&c.common)
+	c.VulnerabilitiesAPI = (*VulnerabilitiesAPIService)(&c.common)
 
 	return c
 }

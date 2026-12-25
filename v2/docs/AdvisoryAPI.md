@@ -77,7 +77,7 @@ Name | Type | Description  | Notes
 
 ## V4QueryAdvisories
 
-> SearchV4AdvisoryReturnValue V4QueryAdvisories(ctx).Name(name).CveId(cveId).Vendor(vendor).Product(product).Platform(platform).Version(version).Cpe(cpe).PackageName(packageName).Purl(purl).ReferenceUrl(referenceUrl).ReferenceTag(referenceTag).DescriptionLang(descriptionLang).UpdatedAfter(updatedAfter).UpdatedBefore(updatedBefore).Page(page).Limit(limit).StartCursor(startCursor).Cursor(cursor).Execute()
+> SearchV4AdvisoryReturnValue V4QueryAdvisories(ctx).Name(name).CveId(cveId).Alias(alias).Vendor(vendor).Product(product).Platform(platform).Version(version).Cpe(cpe).PackageName(packageName).Purl(purl).ReferenceUrl(referenceUrl).ReferenceTag(referenceTag).DescriptionLang(descriptionLang).UpdatedAfter(updatedAfter).UpdatedBefore(updatedBefore).Page(page).Limit(limit).StartCursor(startCursor).Cursor(cursor).Execute()
 
 Query advisories
 
@@ -98,6 +98,7 @@ import (
 func main() {
 	name := "name_example" // string | Filter by advisory feed name (e.g. 'vulncheck') (optional)
 	cveId := "cveId_example" // string | Filter by CVE ID (e.g. 'CVE-2024-1234') (optional)
+	alias := "alias_example" // string | Filter by a CVE, an ID a source gives the vulnerability (e.g. 'GHSA-jfh8-c2jp-5v3q', 'KB5034441') or its nickname (e.g. 'Log4Shell'); comma-separated. A value that is none of these returns 400 (optional)
 	vendor := "vendor_example" // string | Filter by vendor name (optional)
 	product := "product_example" // string | Filter by product name (optional)
 	platform := "platform_example" // string | Filter by OS/platform (optional)
@@ -117,7 +118,7 @@ func main() {
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.AdvisoryAPI.V4QueryAdvisories(context.Background()).Name(name).CveId(cveId).Vendor(vendor).Product(product).Platform(platform).Version(version).Cpe(cpe).PackageName(packageName).Purl(purl).ReferenceUrl(referenceUrl).ReferenceTag(referenceTag).DescriptionLang(descriptionLang).UpdatedAfter(updatedAfter).UpdatedBefore(updatedBefore).Page(page).Limit(limit).StartCursor(startCursor).Cursor(cursor).Execute()
+	resp, r, err := apiClient.AdvisoryAPI.V4QueryAdvisories(context.Background()).Name(name).CveId(cveId).Alias(alias).Vendor(vendor).Product(product).Platform(platform).Version(version).Cpe(cpe).PackageName(packageName).Purl(purl).ReferenceUrl(referenceUrl).ReferenceTag(referenceTag).DescriptionLang(descriptionLang).UpdatedAfter(updatedAfter).UpdatedBefore(updatedBefore).Page(page).Limit(limit).StartCursor(startCursor).Cursor(cursor).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `AdvisoryAPI.V4QueryAdvisories``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -140,6 +141,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **name** | **string** | Filter by advisory feed name (e.g. &#39;vulncheck&#39;) | 
  **cveId** | **string** | Filter by CVE ID (e.g. &#39;CVE-2024-1234&#39;) | 
+ **alias** | **string** | Filter by a CVE, an ID a source gives the vulnerability (e.g. &#39;GHSA-jfh8-c2jp-5v3q&#39;, &#39;KB5034441&#39;) or its nickname (e.g. &#39;Log4Shell&#39;); comma-separated. A value that is none of these returns 400 | 
  **vendor** | **string** | Filter by vendor name | 
  **product** | **string** | Filter by product name | 
  **platform** | **string** | Filter by OS/platform | 

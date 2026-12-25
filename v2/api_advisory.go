@@ -198,6 +198,7 @@ type ApiV4QueryAdvisoriesRequest struct {
 	ApiService *AdvisoryAPIService
 	name *string
 	cveId *string
+	alias *string
 	vendor *string
 	product *string
 	platform *string
@@ -225,6 +226,12 @@ func (r ApiV4QueryAdvisoriesRequest) Name(name string) ApiV4QueryAdvisoriesReque
 // Filter by CVE ID (e.g. &#39;CVE-2024-1234&#39;)
 func (r ApiV4QueryAdvisoriesRequest) CveId(cveId string) ApiV4QueryAdvisoriesRequest {
 	r.cveId = &cveId
+	return r
+}
+
+// Filter by a CVE, an ID a source gives the vulnerability (e.g. &#39;GHSA-jfh8-c2jp-5v3q&#39;, &#39;KB5034441&#39;) or its nickname (e.g. &#39;Log4Shell&#39;); comma-separated. A value that is none of these returns 400
+func (r ApiV4QueryAdvisoriesRequest) Alias(alias string) ApiV4QueryAdvisoriesRequest {
+	r.alias = &alias
 	return r
 }
 
@@ -369,6 +376,9 @@ func (a *AdvisoryAPIService) V4QueryAdvisoriesExecute(r ApiV4QueryAdvisoriesRequ
 	}
 	if r.cveId != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "cve_id", r.cveId, "form", "")
+	}
+	if r.alias != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "alias", r.alias, "form", "")
 	}
 	if r.vendor != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "vendor", r.vendor, "form", "")

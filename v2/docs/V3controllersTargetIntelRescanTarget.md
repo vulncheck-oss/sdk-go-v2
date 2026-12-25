@@ -5,6 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Cidr** | Pointer to **string** | public IPv4 CIDR, /24 to /32; /32 when no prefix length is given | [optional] 
+**Hostnames** | Pointer to **[]string** | Hostnames are virtual hosts to grab on a single-address tcp target, each sent as the TLS SNI and HTTP Host beside the plain grab. Lowercased, de-duplicated, at most 64. They do not count against quota. Limitation: the per-hostname results are scanned and stored but not yet exported to the target-intel index, so GET /index/target-intel returns only the plain grab for the target and its status is completed on that row alone. | [optional] 
 **Ports** | Pointer to **[]string** | single ports and a-b ranges | [optional] 
 **Transport** | Pointer to **string** | defaults to tcp | [optional] [default to "tcp"]
 
@@ -51,6 +52,31 @@ SetCidr sets Cidr field to given value.
 `func (o *V3controllersTargetIntelRescanTarget) HasCidr() bool`
 
 HasCidr returns a boolean if a field has been set.
+
+### GetHostnames
+
+`func (o *V3controllersTargetIntelRescanTarget) GetHostnames() []string`
+
+GetHostnames returns the Hostnames field if non-nil, zero value otherwise.
+
+### GetHostnamesOk
+
+`func (o *V3controllersTargetIntelRescanTarget) GetHostnamesOk() (*[]string, bool)`
+
+GetHostnamesOk returns a tuple with the Hostnames field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetHostnames
+
+`func (o *V3controllersTargetIntelRescanTarget) SetHostnames(v []string)`
+
+SetHostnames sets Hostnames field to given value.
+
+### HasHostnames
+
+`func (o *V3controllersTargetIntelRescanTarget) HasHostnames() bool`
+
+HasHostnames returns a boolean if a field has been set.
 
 ### GetPorts
 
